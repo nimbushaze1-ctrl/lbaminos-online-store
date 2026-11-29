@@ -117,6 +117,23 @@
     const variant = (sku) => { for (const p of catalog.products) for (const v of p.variants) if (v.sku === sku) return { p, v }; return null; };
     const items = () => Object.entries(cart()).filter(([sku]) => variant(sku)).map(([sku, quantity]) => ({ sku, quantity }));
 
+    // "Text this order": keep the sms: link's body in sync with the cart and the chosen options.
+    const smsLink = $("[data-sms]");
+    const fname = { pickup: "Pickup", delivery: "Local delivery", ship: "Shipping" };
+    function updateSms(q) {
+      if (!smsLink) return;
+      const f = fd();
+      const lines_ = Object.entries(cart()).map(([sku, n]) => { const x = variant(sku); return x ? `- ${x.p.name} ${x.v.size} x ${n}` : null; }).filter(Boolean);
+      if (!lines_.length) { smsLink.href = `sms:${smsLink.dataset.smsNum}`; return; }
+      const addr = f.fulfillment !== "pickup" && f.line1 ? ` to ${[f.line1, f.city, f.zip].filter(Boolean).join(", ")}` : "";
+      const body = ["Hi LB Aminos, I'd like to order:", ...lines_,
+        q ? `Est. total: ${money(q.total)}${q.discountCode ? ` (code ${q.discountCode})` : ""}` : (f.discount_code ? `Code: ${f.discount_code.trim().toUpperCase()}` : ""),
+        `${fname[f.fulfillment] || "Pickup"}${addr}`,
+        f.name ? `Name: ${f.name}` : "",
+        "For research use only. I'm 21+."].filter(Boolean).join("\n");
+      smsLink.href = `sms:${smsLink.dataset.smsNum}?&body=${encodeURIComponent(body)}`;
+    }
+
     function draw() {
       const c = cart();
       const rows = Object.entries(c).map(([sku, q]) => {
@@ -137,22 +154,24 @@
 
     const fd = () => Object.fromEntries(new FormData(form));
     function toggleAddr() { const f = fd().fulfillment; $("[data-addr]").hidden = f === "pickup"; }
-    form.addEventListener("change", (e) => { toggleAddr(); if (e.target.name === "fulfillment") quote(); });
+    form.addEventListener("change", (e) => { toggleAddr(); if (e.target.name === "fulfillment") quote(); else updateSms(lastQuote); });
     $("[data-apply]").addEventListener("click", () => quote(true));
     toggleAddr();
 
-    let qseq = 0;
+    let qseq = 0, lastQuote = null;
     async function quote(explicit) {
       const its = items();
       const tot = $("[data-totals]");
+      lastQuote = null; updateSms(null);
       if (!its.length) { tot.innerHTML = ""; return; }
       const f = fd();
       const seq = ++qseq;
-      const r = await fetch("/api/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: its, fulfillment: f.fulfillment, discount_code: f.discount_code, email: f.email }) });
+      const r = await fetch("/api/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: its, fulfillment: f.fulfillment, discount_code: f.discount_code, email: f.email, phone: f.phone }) });
       const d = await r.json();
       if (seq !== qseq) return;
       if (!r.ok) { msg.textContent = d.error; if (f.discount_code) { /* show totals without the code */ } return; }
       msg.textContent = explicit && d.discountCode ? `${d.discountLabel} applied.` : "";
+      lastQuote = d; updateSms(d);
       for (const i of d.items) { const el = $(`[data-line="${i.sku}"]`); if (el) el.innerHTML = `${money(i.totalCents)}${i.label ? `<br><span class="pill">${esc(i.label)}</span>` : ""}`; }
       tot.innerHTML = `<dt>Subtotal</dt><dd>${money(d.subtotal)}</dd>${d.discount ? `<dt>${esc(d.discountLabel)}</dt><dd>−${money(d.discount)}</dd>` : ""}<dt>${f.fulfillment === "ship" ? "Shipping" : f.fulfillment === "delivery" ? "Delivery" : "Pickup"}</dt><dd>${d.shipping ? money(d.shipping) : "Free"}</dd><dt class="t">Total</dt><dd class="t">${money(d.total)}</dd>`;
     }
@@ -162,6 +181,7 @@
       const f = fd();
       if (!items().length) return (msg.textContent = "Your cart is empty.");
       if (!f.email) return (msg.textContent = "Enter your email.");
+      if (!f.phone) return (msg.textContent = "Enter your phone number so we can text you about pickup or delivery.");
       if (!f.attest) return (msg.textContent = "Please confirm the research-use and 21+ statement.");
       const btn = $("button[type=submit]", form);
       if (!f.pay_method) return (msg.textContent = "Choose how you'd like to pay.");
@@ -277,15 +297,6 @@
     }
   }
 
-  // ---- email signup ----
-  $$("[data-subscribe]").forEach((f) => f.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const m = $("[data-msg]", f);
-    const r = await fetch("/api/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: f.email.value }) });
-    const d = await r.json();
-    m.innerHTML = r.ok ? `Your code: <b class="mono">${esc(d.code)}</b>. Use it at checkout with this email.` : esc(d.error);
-  }));
-
   // ---- generic JSON forms (pickup, contact) ----
   $$("[data-form]").forEach((f) => f.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -297,8 +308,30 @@
   }));
 
   // ---- track ----
+  // Order code (LB-XXXXXX) looks up directly; a phone number also asks for the order email.
   const tr = $("[data-track]");
-  if (tr) tr.addEventListener("submit", (e) => { e.preventDefault(); location.href = `/order/${encodeURIComponent(tr.elements.order.value.trim())}`; });
+  if (tr) {
+    const isPhone = (v) => v.replace(/\D/g, "").length >= 10;
+    const emailField = $("[data-track-email]", tr);
+    const out = $("[data-track-results]");
+    const m = $("[data-msg]", tr);
+    tr.elements.query.addEventListener("input", () => { emailField.hidden = !isPhone(tr.elements.query.value); });
+    tr.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const query = tr.elements.query.value.trim(), email = tr.elements.email.value.trim();
+      if (isPhone(query) && !email) { emailField.hidden = false; tr.elements.email.focus(); return (m.textContent = "Add the email you used on the order."); }
+      m.textContent = "Looking…"; out.innerHTML = "";
+      try {
+        const r = await fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query, email }) });
+        const d = await r.json();
+        if (!r.ok) return (m.textContent = d.error);
+        if (d.orders.length === 1) return (location.href = d.orders[0].url);
+        m.textContent = `${d.orders.length} orders found.`;
+        const label = { pending: "Awaiting payment", paid: "Paid", fulfilled: "Completed", cancelled: "Cancelled" };
+        out.innerHTML = `<ul class="track-list">${d.orders.map((o) => `<li><a href="${esc(o.url)}"><b class="mono">${esc(o.ref)}</b><span>${new Date(o.date).toLocaleDateString()} · ${o.items} item${o.items === 1 ? "" : "s"} · ${money(o.total)}</span><em class="pill">${esc(label[o.status] || o.status)}</em></a></li>`).join("")}</ul>`;
+      } catch { m.textContent = "Lookup failed. Please try again."; }
+    });
+  }
 
   // ---- table filter ----
   $$("[data-filter]").forEach((inp) => inp.addEventListener("input", () => {
