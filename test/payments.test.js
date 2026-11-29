@@ -182,3 +182,57 @@ test("homepage features most-viewed products once there is enough data", async (
   assert.equal(after.products[0].slug, target);
   assert.ok(before.products.length === after.products.length);
 });
+
+test("local ordering: text-to-order links, delivery area/hours, Telegram prompt instead of email signup", async () => {
+  const home = await page("/");
+  assert.match(home, /href="sms:\+13108102013\?&amp;body=Hi%20LB%20Aminos/);
+  assert.match(home, /Same-day delivery in Long Beach/);
+  assert.match(home, /Pickup hours/);
+  assert.match(home, /href="https:\/\/t\.me\/lbaminosgroup"[^>]*>.*Join on Telegram/);
+  assert.match(home, /FIRST10/);
+  assert.doesNotMatch(home, /data-subscribe|Get my code/);
+  assert.match(home, /FOR LABORATORY RESEARCH USE ONLY/);
+  const cart = await page("/cart");
+  assert.match(cart, /data-sms data-sms-num="\+13108102013"/);
+  assert.match(await page("/product/retatrutide-20mg"), /href="sms:\+13108102013\?&amp;body=[^"]*Retatrutide/);
+});
+
+test("FIRST10: 10% off a first order, once per email or phone", async () => {
+  require("../routes/checkout")._resetRateLimit();
+  const orders = require("../lib/orders");
+  const buy = (extra) => post("/api/checkout", { items: [{ sku: "KPV-10", quantity: 1 }], attest: true, pay_method: "zelle", discount_code: "first10", ...extra });
+  const q = await (await post("/api/quote", { items: [{ sku: "KPV-10", quantity: 1 }], discount_code: "FIRST10" })).json();
+  assert.equal(q.discount, 500, "cart preview before contact details");
+  const r = await buy({ email: "new@lab.co", phone: "(562) 555-0100" });
+  const d = await r.json();
+  assert.equal(r.status, 200, JSON.stringify(d));
+  assert.equal(orders.getOrder(d.order_id).total_cents, 4500);
+  assert.equal((await buy({ email: "new@lab.co" })).status, 400, "second open order with the code refused");
+  orders.markPaid({ orderId: d.order_id });
+  const again = await buy({ email: "other@lab.co", phone: "+1 562-555-0100" });
+  assert.equal(again.status, 400, "same phone, different email: already a customer");
+  assert.match((await again.json()).error, /first order only/);
+  assert.equal((await buy({ email: "fresh@lab.co", phone: "5625550199" })).status, 200);
+});
+
+test("order lookup by order code, or by phone + email", async () => {
+  require("../routes/checkout")._resetRateLimit();
+  const orders = require("../lib/orders");
+  const id = (await (await post("/api/checkout", { items: [{ sku: "SELANK-10", quantity: 1 }], email: "look@lab.co", phone: "562.555.0142", attest: true, pay_method: "cashapp" })).json()).order_id;
+  const ref = orders.payRef({ id });
+  const track = (body) => post("/api/track", body);
+  let d = await (await track({ query: ref.toLowerCase() })).json();
+  assert.ok(d.orders.some((o) => o.url === `/order/${id}`), "LB- code works, any case");
+  d = await (await track({ query: ref.slice(3) })).json();
+  assert.ok(d.orders.some((o) => o.url === `/order/${id}`), "code without LB- works");
+  const noEmail = await track({ query: "(562) 555-0142" });
+  assert.equal(noEmail.status, 400, "phone alone is not enough");
+  assert.equal((await track({ query: "(562) 555-0142", email: "someone@else.co" })).status, 404);
+  d = await (await track({ query: "+1 (562) 555-0142", email: "LOOK@lab.co" })).json();
+  assert.equal(d.orders.length, 1);
+  assert.equal(d.orders[0].ref, ref);
+  assert.equal(d.orders[0].status, "pending");
+  assert.equal((await track({ query: "12345" })).status, 400);
+  const pageHtml = await page("/track");
+  assert.match(pageHtml, /Order code or phone number/);
+});

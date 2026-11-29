@@ -80,7 +80,7 @@ const clean = (s, n = 200) => (typeof s === "string" ? s.trim().slice(0, n) : ""
 app.post("/api/quote", jsonBody, (req, res) => {
   try {
     const b = req.body || {};
-    const q = orders.priceCart(b.items, { fulfillment: clean(b.fulfillment, 20) || "pickup", discountCode: b.discount_code, email: b.email });
+    const q = orders.priceCart(b.items, { fulfillment: clean(b.fulfillment, 20) || "pickup", discountCode: b.discount_code, email: b.email, phone: b.phone });
     res.json(q);
   } catch (e) {
     res.status(400).json({ error: e.userFacing ? e.message : "Couldn't price the cart." });
@@ -99,6 +99,25 @@ app.post("/api/subscribe", jsonBody, (req, res) => {
   try {
     const s = orders.subscribe(req.body?.email);
     res.json({ code: s.code });
+  } catch (e) {
+    res.status(400).json({ error: e.userFacing ? e.message : "Something went wrong." });
+  }
+});
+
+// Order lookup: order code (LB-XXXXXX), or phone + email. Light per-IP limit so codes can't be guessed.
+const trackHits = new Map();
+app.post("/api/track", jsonBody, (req, res) => {
+  const t = Date.now();
+  const arr = (trackHits.get(req.ip) || []).filter((x) => t - x < 60_000);
+  arr.push(t);
+  trackHits.set(req.ip, arr);
+  if (arr.length > 10) return res.status(429).json({ error: "Too many lookups. Try again in a minute." });
+  try {
+    const found = orders.findOrders({ query: req.body?.query, email: req.body?.email });
+    if (!found.length) return res.status(404).json({ error: "We couldn't find an order with those details. Text us and we'll look it up." });
+    res.set("Cache-Control", "no-store").json({
+      orders: found.map((o) => ({ ref: orders.payRef(o), url: `/order/${o.id}`, date: o.created_at, status: o.status, total: o.total_cents, items: o.items.reduce((a, i) => a + i.qty, 0) })),
+    });
   } catch (e) {
     res.status(400).json({ error: e.userFacing ? e.message : "Something went wrong." });
   }
