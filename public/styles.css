@@ -75,7 +75,8 @@ nav.main a:hover{color:var(--ink)}
 .hero{padding:clamp(1.5rem,4vw,3.5rem) 0}
 .hero-grid{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.35fr);gap:clamp(1.5rem,4vw,4rem);align-items:center}
 .hero-copy{padding-block:1rem}
-.hero h1{font-size:clamp(2.8rem,5.4vw,5.2rem);font-weight:700;line-height:.98;letter-spacing:-.075em;text-wrap:initial;margin:.35rem 0 1.4rem}
+.hero h1{font-size:clamp(2.4rem,5vw,4.3rem);font-weight:700;line-height:.98;letter-spacing:-.075em;text-wrap:initial;margin:.35rem 0 1.4rem}
+.hero h1 .nowrap{white-space:nowrap}
 .hero .lede{font-size:clamp(.98rem,1.5vw,1.12rem);color:var(--muted);max-width:39ch}
 .ctas{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.5rem}
 .hero-art{position:relative;margin:0;overflow:hidden;background:#ddd6cb}
