@@ -396,3 +396,9 @@ form.inline{display:inline-flex;gap:.3rem;margin:.2rem .2rem 0 0}
 .track-list{list-style:none;padding:0;margin:1rem 0;display:grid;gap:.5rem}
 .track-list a{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:12px;text-decoration:none}
 .track-list a:hover{border-color:currentColor}.track-list em{margin-left:auto;font-style:normal}
+/* Community page */
+.community-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1.5rem 0}
+.community-card{display:flex;flex-direction:column;align-items:flex-start;gap:.4rem}
+.community-card h3{margin:0}.community-card p{margin:0 0 .6rem;flex:1}
+.community-card.is-soon{opacity:.7}
+.soon-pill{display:inline-block;padding:.35rem .75rem;border:1px dashed var(--line);border-radius:999px;font-size:.85rem}

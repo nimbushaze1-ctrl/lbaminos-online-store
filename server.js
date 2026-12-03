@@ -49,6 +49,7 @@ app.get("/order/:id", (req, res) => {
 });
 app.get("/coa", (req, res) => html(res, views.coaPage()));
 app.get("/pickup", (req, res) => html(res, views.pickupPage()));
+app.get("/community", (req, res) => html(res, views.communityPage()));
 app.get("/contact", (req, res) => html(res, views.contactPage(String(req.query.topic || ""))));
 app.get("/track", (req, res) => html(res, views.trackPage()));
 app.get("/research", (req, res) => html(res, views.researchPage()));
