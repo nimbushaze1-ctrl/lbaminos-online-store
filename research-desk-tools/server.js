@@ -126,7 +126,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     // Static files
-    const rel = p === '/' ? 'index.html' : p.replace(/^\/+/, '');
+    const rel = p === '/' ? 'index.html' : p === '/vial-math' ? 'vial-math.html' : p.replace(/^\/+/, '');
     const file = path.join(PUBLIC, rel);
     if (!file.startsWith(PUBLIC + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
     return send(res, 200, fs.readFileSync(file), { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });

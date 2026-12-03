@@ -11,6 +11,9 @@ test('gate, data and admin upload', async () => {
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
     assert.equal((await fetch(base + '/api/data')).status, 401);
+    const calc = await fetch(base + '/vial-math');
+    assert.equal(calc.status, 200);
+    assert.match(await calc.text(), /Vial math calculator/);
     assert.equal((await fetch(base + '/api/login', { method: 'POST', body: JSON.stringify({ code: 'nope' }) })).status, 401);
     assert.equal((await fetch(base + '/api/admin/data', { method: 'POST', body: '{}' })).status, 401);
     const up = await fetch(base + '/api/admin/data', { method: 'POST', headers: { Authorization: 'Bearer admintoken' }, body: JSON.stringify({ updated: 'x', vendors: [{ id: 'a' }], offers: [] }) });
