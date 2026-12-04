@@ -136,8 +136,9 @@ test("U.S. Bank 'Your Zelle payment has been deposited' is money you sent, not r
 });
 
 test("Gmail forwarding confirmation shows its code on admin", async () => {
-  const raw = Buffer.from("From: Gmail Team <forwarding-noreply@google.com>\r\nTo: payments@lbaminos.com\r\nSubject: (#987654321) Gmail Forwarding Confirmation - Receive Mail from me@gmail.com\r\nMessage-ID: <fwd1@google.com>\r\n\r\nme@gmail.com has requested to automatically forward mail to your email address payments@lbaminos.com.\r\nConfirmation code: 987654321\r\n");
+  const raw = Buffer.from("From: Gmail Team <forwarding-noreply@google.com>\r\nTo: payments@lbaminos.com\r\nSubject: (#987654321) Gmail Forwarding Confirmation - Receive Mail from me@gmail.com\r\nMessage-ID: <fwd1@google.com>\r\n\r\nme@gmail.com has requested to automatically forward mail to your email address payments@lbaminos.com.\r\nConfirmation code: 987654321\r\nhttps://mail-settings.google.com/mail/vf-abc123-def\r\n");
   const r = await handle(raw);
   assert.equal(r.result, "gmail_confirm");
   assert.match(r.detail, /987654321/);
+  assert.match(r.detail, /Confirm link: https:\/\/mail-settings\.google\.com\/mail\/vf-abc123-def/);
 });
