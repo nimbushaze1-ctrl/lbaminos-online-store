@@ -134,3 +134,10 @@ test("U.S. Bank 'Your Zelle payment has been deposited' is money you sent, not r
   assert.equal(paymatch.readReceipt({ fromDomain: "square.com", subject: "Your November statements", text: "You received $5" }).incoming, false);
   assert.equal(paymatch.readReceipt({ fromDomain: "chase.com", subject: "You received money with Zelle®", text: "Sam sent you money. Amount: $65.00" }).incoming, true);
 });
+
+test("Gmail forwarding confirmation shows its code on admin", async () => {
+  const raw = Buffer.from("From: Gmail Team <forwarding-noreply@google.com>\r\nTo: payments@lbaminos.com\r\nSubject: (#987654321) Gmail Forwarding Confirmation - Receive Mail from me@gmail.com\r\nMessage-ID: <fwd1@google.com>\r\n\r\nme@gmail.com has requested to automatically forward mail to your email address payments@lbaminos.com.\r\nConfirmation code: 987654321\r\n");
+  const r = await handle(raw);
+  assert.equal(r.result, "gmail_confirm");
+  assert.match(r.detail, /987654321/);
+});
