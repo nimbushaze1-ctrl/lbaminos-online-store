@@ -126,3 +126,11 @@ test("paid orders log one JSON line for the tracker", () => {
   assert.equal(rec.items[0].qty, 2);
   assert.equal(rec.total, o.total_cents / 100);
 });
+
+test("U.S. Bank 'Your Zelle payment has been deposited' is money you sent, not received", () => {
+  const r = paymatch.readReceipt({ fromDomain: "notifications.usbank.com", subject: "Your Zelle® payment has been deposited.", text: "Your Zelle® payment of $210.00 to Pep Plug La has been deposited." });
+  assert.equal(r.incoming, false);
+  assert.equal(paymatch.readReceipt({ fromDomain: "notifications.usbank.com", subject: "Your Zelle® payment is on its way", text: "" }).incoming, false);
+  assert.equal(paymatch.readReceipt({ fromDomain: "square.com", subject: "Your November statements", text: "You received $5" }).incoming, false);
+  assert.equal(paymatch.readReceipt({ fromDomain: "chase.com", subject: "You received money with Zelle®", text: "Sam sent you money. Amount: $65.00" }).incoming, true);
+});
