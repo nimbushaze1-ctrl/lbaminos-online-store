@@ -5,6 +5,7 @@ const config = require("./lib/config");
 const catalog = require("./lib/catalog");
 const views = require("./lib/views");
 const orders = require("./lib/orders");
+const notify = require("./lib/notify");
 const { db, now } = require("./lib/db");
 
 const app = express();
@@ -183,6 +184,8 @@ app.get("/admin", adminAuth, (req, res) => {
   const body = `<section class="block"><div class="wrap admin">
   <h1>Admin</h1>
   <div class="note-box ${!config.checkoutEnabled || /not set/.test(handles) ? "warn" : ""}"><b>Payments:</b> manual · ordering ${config.checkoutEnabled ? "ENABLED" : "disabled"} · ${handles} · prices ${catalog.PRICES_CONFIRMED ? "confirmed" : "PLACEHOLDER"}</div>
+  <div class="note-box ${notify.configured().length < 2 ? "warn" : ""}"><b>Order alerts:</b> ${notify.configured().length ? notify.configured().join(", ") : "<b>none set up</b>"}${notify.configured().length < 2 ? " · add a second channel (Telegram or email) so a missed phone push can't lose an order" : ""}
+  <form method="post" action="/admin/test-alert" class="inline"><button class="btn btn-ghost btn-sm">Send test alert</button></form></div>
   <p>${subs} email subscribers · <b>${pending}</b> order(s) awaiting payment.</p>
   <p class="small muted">Card orders: create a Stripe payment link for the exact total, paste it on the order and text/email the customer their order page. Zelle / Cash App / Venmo orders: match the memo code (LB-XXXXXX) and amount, then press Mark paid.</p>
   <h2>Orders</h2><div class="table-scroll"><table class="ledger"><thead><tr><th>Created</th><th>Order</th><th>Status</th><th>Email / phone</th><th>Items</th><th>Total</th><th>How</th><th>Payment</th><th></th></tr></thead><tbody>
@@ -235,6 +238,13 @@ app.post("/admin/order/:id/paid", adminAuth, (req, res) => {
 app.post("/admin/order/:id/cancel", adminAuth, (req, res) => {
   orders.cancelOrder(req.params.id);
   res.redirect(303, "/admin");
+});
+app.post("/admin/test-alert", adminAuth, async (req, res) => {
+  const r = await notify.sendAll({ title: "Test alert from LB Aminos", body: "If you can read this, new-order alerts reach you here.", click: `${config.siteUrl}/admin` });
+  const e = views.esc;
+  const rows = [...r.sent.map((n) => `<li><b>${e(n)}</b>: sent</li>`), ...Object.entries(r.failed).map(([n, m]) => `<li><b>${e(n)}</b>: FAILED (${e(m)})</li>`)];
+  res.set("Cache-Control", "no-store");
+  html(res, views.layout({ title: "Test alert", path: "/admin", body: `<section class="block"><div class="wrap admin"><h1>Test alert</h1><ul>${rows.join("") || "<li>No alert channels are set up.</li>"}</ul><p class="small muted">Sent means the service accepted it. If it didn't show up on your phone, check that app's notification settings.</p><p><a class="btn btn-ghost btn-sm" href="/admin">Back to admin</a></p></div></section>` }));
 });
 app.post("/admin/fulfill/:id", adminAuth, (req, res) => {
   db.prepare("UPDATE orders SET status='fulfilled' WHERE id=? AND status='paid'").run(req.params.id);
