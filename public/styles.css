@@ -396,3 +396,14 @@ form.inline{display:inline-flex;gap:.3rem;margin:.2rem .2rem 0 0}
 .track-list{list-style:none;padding:0;margin:1rem 0;display:grid;gap:.5rem}
 .track-list a{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:12px;text-decoration:none}
 .track-list a:hover{border-color:currentColor}.track-list em{margin-left:auto;font-style:normal}
+
+/* order page: placed -> paid -> ready / out for delivery -> done */
+.order-progress{list-style:none;margin:1.4rem 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+.order-progress li{position:relative;padding-top:1.4rem;font-size:.8rem;color:var(--muted);text-align:center}
+.order-progress li::before{content:"";position:absolute;top:.35rem;left:0;right:0;height:4px;border-radius:2px;background:var(--sunk)}
+.order-progress li::after{content:"";position:absolute;top:0;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--surface);border:2px solid var(--sunk);box-sizing:border-box}
+.order-progress li.done::before,.order-progress li.now::before{background:var(--ok)}
+.order-progress li.done::after{background:var(--ok);border-color:var(--ok)}
+.order-progress li.now::after{background:var(--surface);border-color:var(--ok);border-width:4px}
+.order-progress li.now{color:var(--ink);font-weight:600}
+.admin .ledger .pill,.admin .ledger td.mono a{white-space:nowrap}

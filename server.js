@@ -138,7 +138,7 @@ app.post("/api/track", jsonBody, (req, res) => {
     const found = orders.findOrders({ query: req.body?.query, email: req.body?.email });
     if (!found.length) return res.status(404).json({ error: "We couldn't find an order with those details. Text us and we'll look it up." });
     res.set("Cache-Control", "no-store").json({
-      orders: found.map((o) => ({ ref: orders.payRef(o), url: `/order/${o.id}`, date: o.created_at, status: o.status, total: o.total_cents, items: o.items.reduce((a, i) => a + i.qty, 0) })),
+      orders: found.map((o) => ({ ref: orders.payRef(o), url: `/order/${o.id}`, date: o.created_at, status: o.status, label: orders.stageLabel(o), total: o.total_cents, items: o.items.reduce((a, i) => a + i.qty, 0) })),
     });
   } catch (e) {
     res.status(400).json({ error: e.userFacing ? e.message : "Something went wrong." });
@@ -188,10 +188,30 @@ app.get("/admin", adminAuth, (req, res) => {
   const pk = db.prepare("SELECT * FROM pickup_requests ORDER BY id DESC LIMIT 100").all();
   const ms = db.prepare("SELECT * FROM messages ORDER BY id DESC LIMIT 100").all();
   const subs = db.prepare("SELECT COUNT(*) n FROM subscribers").get().n;
-  const refs = db.prepare("SELECT u.code, r.owner_email, COUNT(*) n FROM referral_uses u JOIN referral_codes r ON r.code=u.code JOIN orders o ON o.id=u.order_id WHERE o.status IN ('paid','fulfilled') GROUP BY u.code").all();
+  const refs = db.prepare("SELECT u.code, r.owner_email, COUNT(*) n FROM referral_uses u JOIN referral_codes r ON r.code=u.code JOIN orders o ON o.id=u.order_id WHERE o.status IN ('paid','ready','fulfilled') GROUP BY u.code").all();
   const P = config.payments;
   const handles = P.order.filter((k) => k !== "card").map((k) => `${P.methods[k].label} ${P.methods[k].handle ? e(P.methods[k].handle) : "<b>not set</b>"}`).join(" · ");
   const pending = os.filter((o) => o.status === "pending").length;
+  // Admin times in Long Beach time (stored as UTC).
+  const la = (iso) => new Date(iso).toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  // Fulfillment queue: every paid order not yet handed over, oldest payment first (not limited to the latest 200).
+  const queue = db.prepare("SELECT * FROM orders WHERE status IN ('paid','ready') ORDER BY COALESCE(paid_at, created_at)").all().map((o) => orders.getOrder(o.id));
+  const readyWord = (o) => (o.fulfillment === "pickup" ? "Ready for pickup" : o.fulfillment === "delivery" ? "Out for delivery" : "Shipped");
+  const doneWord = (o) => (o.fulfillment === "pickup" ? "Picked up" : "Delivered");
+  const stageBtn = (o, stage, label, primary) => `<form method="post" action="/admin/order/${e(o.id)}/stage" class="inline"><input type="hidden" name="stage" value="${stage}"><button class="btn ${primary ? "btn-primary" : "btn-ghost"} btn-sm">${e(label)}</button></form>`;
+  const stageCell = (o) => o.status === "paid" ? stageBtn(o, "ready", readyWord(o), true) + stageBtn(o, "fulfilled", doneWord(o), false)
+    : o.status === "ready" ? stageBtn(o, "fulfilled", doneWord(o), true) + stageBtn(o, "paid", "Undo", false)
+    : o.status === "fulfilled" ? stageBtn(o, "ready", "Undo", false) : "";
+  const textCustomer = (o) => {
+    const digits = orders.phoneDigits(o.phone);
+    if (digits.length !== 10) return "";
+    const first = o.name ? ` ${o.name.split(" ")[0]}` : "";
+    const msg = o.status === "ready"
+      ? `Hi${first}, your LB Aminos order ${orders.payRef(o)} is ${o.fulfillment === "pickup" ? "ready for pickup" : o.fulfillment === "delivery" ? "out for delivery" : "on its way"}. ${config.siteUrl}/order/${o.id}`
+      : `Hi${first}, this is LB Aminos about your order ${orders.payRef(o)}. ${config.siteUrl}/order/${o.id}`;
+    return `<a class="small" href="sms:+1${digits}?&body=${encodeURIComponent(msg)}">Text customer</a>`;
+  };
+  const statusPill = (o) => `<span class="pill ${o.status === "ready" ? "pill-warn" : o.status === "fulfilled" ? "pill-ok" : ""}">${e(o.status === "pending" ? "awaiting payment" : orders.stageLabel(o).replace(/^Paid, preparing your order$/, "paid, to fulfill"))}</span>`;
   const payCell = (o) => {
     const meth = P.methods[o.pay_method]?.label || o.pay_method || "—";
     if (o.status !== "pending") return `<span class="small">${e(meth)}</span>`;
@@ -207,12 +227,20 @@ app.get("/admin", adminAuth, (req, res) => {
   <div class="note-box ${!config.checkoutEnabled || /not set/.test(handles) ? "warn" : ""}"><b>Payments:</b> manual · ordering ${config.checkoutEnabled ? "ENABLED" : "disabled"} · ${handles} · prices ${catalog.PRICES_CONFIRMED ? "confirmed" : "PLACEHOLDER"}</div>
   <div class="note-box ${notify.configured().length < 2 ? "warn" : ""}"><b>Order alerts:</b> ${notify.configured().length ? notify.configured().join(", ") : "<b>none set up</b>"}${notify.configured().length < 2 ? " · add a second channel (Telegram or email) so a missed phone push can't lose an order" : ""}
   <form method="post" action="/admin/test-alert" class="inline"><button class="btn btn-ghost btn-sm">Send test alert</button></form></div>
-  <p>${subs} email subscribers · <b>${pending}</b> order(s) awaiting payment.</p>
+  <p>${subs} email subscribers · <b>${pending}</b> order(s) awaiting payment · <b>${queue.length}</b> to fulfill.</p>
   <p class="small muted">Card orders: create a Stripe payment link for the exact total, paste it on the order and text/email the customer their order page. Zelle / Cash App / Venmo orders: match the memo code (LB-XXXXXX) and amount, then press Mark paid.</p>
-  <h2>Orders</h2><div class="table-scroll"><table class="ledger"><thead><tr><th>Created</th><th>Order</th><th>Status</th><th>Email / phone</th><th>Items</th><th>Total</th><th>How</th><th>Payment</th><th></th></tr></thead><tbody>
-  ${os.map((o) => `<tr><td class="small">${e(o.created_at.slice(0, 16).replace("T", " "))}</td><td class="mono small"><a href="/order/${e(o.id)}">${e(o.id)}</a></td><td><b>${e(o.status)}</b></td><td class="small">${e(o.email)}<br>${e(o.phone || "")}</td>
+  <h2 id="fulfill">To fulfill (${queue.length})</h2>
+  <p class="small muted">Paid orders that haven’t been handed over yet, oldest first. Press the next step as you go: the customer’s order page and order lookup update right away. Use “Text customer” to send them a heads-up with their order link.</p>
+  <div class="table-scroll"><table class="ledger"><thead><tr><th>Paid</th><th>Order</th><th>Customer</th><th>Items</th><th>How</th><th>Status</th><th>Next step</th></tr></thead><tbody>
+  ${queue.map((o) => `<tr><td class="small">${e(la(o.paid_at || o.created_at))}</td><td class="mono small"><a href="/order/${e(o.id)}">${e(orders.payRef(o))}</a></td>
+  <td class="small">${e(o.name || "")}<br>${e(o.phone || "")}<br>${e(o.email)}</td><td class="small">${o.items.map((i) => `${e(i.name)} ×${i.qty}`).join("<br>")}</td>
+  <td class="small"><b>${e(o.fulfillment)}</b>${o.address ? `<br>${e(Object.values(o.address).filter(Boolean).join(", "))}` : ""}${o.notes ? `<br><i>${e(o.notes)}</i>` : ""}</td>
+  <td>${statusPill(o)}</td><td class="small">${stageCell(o)}<br>${textCustomer(o)}</td></tr>`).join("") || `<tr><td colspan="7" class="muted">Nothing to fulfill right now.</td></tr>`}
+  </tbody></table></div>
+  <h2>All orders</h2><div class="table-scroll"><table class="ledger"><thead><tr><th>Created</th><th>Order</th><th>Status</th><th>Customer</th><th>Items</th><th>Total</th><th>How</th><th>Payment</th><th></th></tr></thead><tbody>
+  ${os.map((o) => `<tr><td class="small">${e(la(o.created_at))}</td><td class="mono small"><a href="/order/${e(o.id)}">${e(orders.payRef(o))}</a></td><td>${statusPill(o)}</td><td class="small">${e(o.name || "")}${o.name ? "<br>" : ""}${e(o.email)}<br>${e(o.phone || "")}</td>
   <td class="small">${JSON.parse(o.items).map((i) => `${e(i.name)} ×${i.qty}`).join("<br>")}</td><td class="mono">${m(o.total_cents)}${o.discount_code ? `<br><span class="small">${e(o.discount_code)}</span>` : ""}</td><td class="small">${e(o.fulfillment)}${o.address ? `<br>${e(Object.values(JSON.parse(o.address)).filter(Boolean).join(", "))}` : ""}</td>
-  <td class="small">${payCell(o)}</td><td>${o.status === "paid" ? `<form method="post" action="/admin/fulfill/${e(o.id)}"><button class="btn btn-ghost btn-sm">Mark fulfilled</button></form>` : ""}</td></tr>`).join("") || `<tr><td colspan="9" class="muted">No orders yet.</td></tr>`}
+  <td class="small">${payCell(o)}</td><td class="small">${stageCell(o)}</td></tr>`).join("") || `<tr><td colspan="9" class="muted">No orders yet.</td></tr>`}
   </tbody></table></div>
   <h2 id="payment-emails">Payment emails</h2><p class="small muted">Receipts forwarded from Cash App, Venmo and your bank. An order is only marked paid automatically when the email is verified (✓) and has the LB- code with the full amount. Everything else sends you a "Check payment" alert.</p>
   <div class="table-scroll"><table class="ledger"><thead><tr><th>Received (UTC)</th><th>From / subject</th><th>Amount</th><th>Code</th><th>Result</th></tr></thead><tbody>
@@ -264,6 +292,14 @@ app.post("/admin/order/:id/cancel", adminAuth, (req, res) => {
   orders.cancelOrder(req.params.id);
   res.redirect(303, "/admin");
 });
+app.post("/admin/order/:id/stage", adminAuth, form, (req, res) => {
+  try {
+    orders.setStage(req.params.id, String(req.body?.stage || ""));
+  } catch (e) {
+    return res.status(400).send(e.userFacing ? e.message : "Couldn't update the order.");
+  }
+  res.redirect(303, "/admin#fulfill");
+});
 app.post("/admin/test-alert", adminAuth, async (req, res) => {
   const r = await notify.sendAll({ title: "Test alert from LB Aminos", body: "If you can read this, new-order alerts reach you here.", click: `${config.siteUrl}/admin` });
   const e = views.esc;
@@ -271,9 +307,10 @@ app.post("/admin/test-alert", adminAuth, async (req, res) => {
   res.set("Cache-Control", "no-store");
   html(res, views.layout({ title: "Test alert", path: "/admin", body: `<section class="block"><div class="wrap admin"><h1>Test alert</h1><ul>${rows.join("") || "<li>No alert channels are set up.</li>"}</ul><p class="small muted">Sent means the service accepted it. If it didn't show up on your phone, check that app's notification settings.</p><p><a class="btn btn-ghost btn-sm" href="/admin">Back to admin</a></p></div></section>` }));
 });
+// Older "Mark fulfilled" button, kept so a stale admin tab still works.
 app.post("/admin/fulfill/:id", adminAuth, (req, res) => {
-  db.prepare("UPDATE orders SET status='fulfilled' WHERE id=? AND status='paid'").run(req.params.id);
-  res.redirect(303, "/admin");
+  orders.setStage(req.params.id, "fulfilled");
+  res.redirect(303, "/admin#fulfill");
 });
 
 app.use((req, res) => html(res, views.notFound(), 404));
