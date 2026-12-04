@@ -39,3 +39,17 @@ Node 22 + Express, SQLite (built into Node), server-rendered pages. One dependen
    `VENMO_HANDLE`. Leave `CHECKOUT_ENABLED=false` until prices are real.
 4. Generate a domain (or add `shop.lbaminos.com` as a custom domain) and set `SITE_URL` to it.
 5. Set `CHECKOUT_ENABLED=true` and place a test order to check the instructions page.
+
+## Auto payment matching (Cash App, Venmo, Zelle)
+
+Payment receipt emails can mark orders paid on their own:
+
+1. Railway: set `INBOUND_EMAIL_SECRET` to a long random string.
+2. Cloudflare (lbaminos.com): Email > Email Routing > enable. Workers > create a Worker, paste `cloudflare/payment-email-worker.js`, add variables `STORE_URL=https://lbaminos.com` and `INBOUND_EMAIL_SECRET` (as a secret). Routing rules: `payments@lbaminos.com` → that Worker.
+3. Gmail: Settings > Forwarding > add `payments@lbaminos.com`. The confirmation code shows up in /admin under **Payment emails**. Then make a filter for emails from Cash App, Venmo and your bank's Zelle alerts → Forward to `payments@lbaminos.com`.
+
+Rules (lib/paymatch.js): an order is marked paid only when the email has a valid DKIM signature from a payment sender domain matching its From address, includes the order's LB- code, and the amount covers the total. Anything else (no code, short amount, unverified) only sends a "Check payment" alert. Extra bank domains: `PAYMENT_SENDER_DOMAINS` (comma-separated). Every email is listed on /admin.
+
+## Tracker log
+
+Each paid order writes one `[orders] PAID_JSON {...}` line to the logs (ref, date, customer, items, discount, total, pay method). A nightly scheduled task reads these from Railway and adds the sales to the LB Aminos Tracker app.
