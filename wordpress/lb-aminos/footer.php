@@ -6,13 +6,13 @@ $email = lbt_opt( 'email' );
 	<div class="wrap foot-grid">
 		<div>
 			<?php echo lbt_logo( 'logo logo-inv' ); // phpcs:ignore ?>
-			<p>Research-grade peptides from <?php echo esc_html( lbt_opt( 'city' ) ); ?>. Every lot independently tested.</p>
-			<p><a href="tel:<?php echo esc_attr( lbt_tel( $phone ) ); ?>"><?php echo esc_html( $phone ); ?></a><br><a href="mailto:<?php echo esc_attr( $email ); ?>"><?php echo esc_html( $email ); ?></a></p>
+			<p>Long Beach's local hub for top-quality research peptides.</p>
+			<p><a href="tel:<?php echo esc_attr( lbt_tel( $phone ) ); ?>"><?php echo esc_html( $phone ); ?></a><br><a href="mailto:<?php echo esc_attr( $email ); ?>"><?php echo esc_html( $email ); ?></a><?php if ( lbt_opt( 'telegram_url' ) ) : ?><br><a href="<?php echo esc_url( lbt_opt( 'telegram_url' ) ); ?>" target="_blank" rel="noopener">Join our Telegram group</a><?php endif; ?></p>
 		</div>
 		<div>
 			<h4>Shop</h4>
 			<a href="<?php echo esc_url( lbt_url( 'shop' ) ); ?>">All compounds</a>
-			<a href="<?php echo esc_url( lbt_url( 'coa' ) ); ?>">Lab reports</a>
+			<?php if ( lbt_labs() ) : ?><a href="<?php echo esc_url( lbt_url( 'coa' ) ); ?>">Lab reports</a><?php endif; ?>
 			<a href="<?php echo esc_url( lbt_url( 'local-pickup' ) ); ?>">Local pickup &amp; delivery</a>
 			<a href="<?php echo esc_url( lbt_url( 'shipping' ) ); ?>">Shipping</a>
 		</div>

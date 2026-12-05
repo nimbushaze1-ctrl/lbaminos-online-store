@@ -2,13 +2,12 @@
 get_header();
 $img   = get_template_directory_uri() . '/assets/img/';
 $phone = lbt_opt( 'phone' );
-$hours = function_exists( 'lba_pickup_rows' ) ? lba_pickup_rows() : array( array( 'Mon–Fri', '10 am – 7 pm' ), array( 'Sat', '11 am – 5 pm' ), array( 'Sun', 'By request' ) );
+$hours = function_exists( 'lba_pickup_rows' ) ? lba_pickup_rows() : array( array( 'Every day', 'Anytime, just text first' ) );
 $faq   = array(
 	array( 'What does “research use only” mean?', 'Every product we sell is intended solely for in-vitro laboratory research and analytical use. Nothing here is a drug, supplement, food or cosmetic, and nothing is intended to diagnose, treat, cure or prevent any condition. Products are not for human or animal use of any kind.' ),
 	array( 'Do you give dosing or preparation instructions?', 'No. We don’t provide dosing, administration or preparation guidance for any purpose, and we decline orders that mention human or animal use. Researchers should follow their own protocols and the published literature.' ),
 	array( 'How do I pay?', 'Place your order and choose card, Zelle, Venmo or Cash App. Your order page and email show exactly what to send and the code to put in the memo. For card, we text or email you a secure Stripe payment link. We never see or store your card details.' ),
 	array( 'How does local pickup work?', 'Choose “Local pickup” at checkout. Once your payment arrives we text or email you to set a time, usually same day. Bring your order number; we confirm lot numbers at handoff.' ),
-	array( 'How do I know the vial matches the report?', 'Each vial carries a lot number. Find that lot in our lab reports and check the purity, identity and measured content. Each report includes a code you can check with the testing lab directly.' ),
 	array( 'Who can buy?', 'Adults 21 and over purchasing for legitimate research. We may cancel and refund any order at our discretion.' ),
 );
 ?>
@@ -16,18 +15,18 @@ $faq   = array(
 	<section class="hero">
 		<div class="wrap hero-grid">
 			<div class="hero-copy">
-				<span class="eyebrow"><?php echo esc_html( lbt_opt( 'city' ) ); ?> · Research supply</span>
-				<h1>Research compounds, tested lot by lot.</h1>
-				<p class="lead">Sealed, lyophilized research peptides with a lot number on every vial and an independent lab report behind every lot. Pick up today in Long Beach, or have it delivered.</p>
+				<span class="eyebrow">Long Beach, California</span>
+				<h1><span class="nowrap">Long Beach's</span> <span class="nowrap">local hub</span><br><span class="nowrap">for top-quality</span> peptides.</h1>
+				<p class="lead">High-quality research compounds to help your research reach its goals faster. Local pickup, same-day local delivery, and US shipping, all available.</p>
 				<div class="row-btns">
-					<a class="btn btn-primary" href="<?php echo esc_url( lbt_woo() ? lbt_url( 'shop' ) : '#compounds' ); ?>">Shop compounds →</a>
-					<a class="btn btn-ghost" href="<?php echo esc_url( lbt_url( 'coa' ) ); ?>">See lab reports</a>
+					<a class="btn btn-primary" href="<?php echo esc_url( lbt_url( 'shop' ) ); ?>">Shop the catalog ↗</a>
+					<a class="btn btn-ghost" href="<?php echo esc_url( lbt_sms() ); ?>">Text to order</a>
 				</div>
 			</div>
-			<div class="hero-img"><img src="<?php echo esc_url( $img . 'hero.jpg' ); ?>" alt="LB Aminos research vials lined up" width="1200" height="900"></div>
+			<div class="hero-img"><img src="<?php echo esc_url( $img . 'coastal-lineup.jpg' ); ?>" srcset="<?php echo esc_url( $img . 'coastal-lineup-small.jpg' ); ?> 840w, <?php echo esc_url( $img . 'coastal-lineup.jpg' ); ?> 1536w" sizes="(max-width: 900px) 100vw, 55vw" alt="LB Aminos research vials on sunlit travertine" width="1536" height="1024"></div>
 		</div>
 		<div class="wrap trust">
-			<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg><span><strong>Independent testing</strong>HPLC purity + mass-spec identity</span></div>
+			<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><span><strong>Same-day delivery</strong><?php echo esc_html( lbt_opt( 'delivery_area' ) ); ?></span></div>
 			<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><span><strong>Local pickup</strong>Long Beach, usually same day</span></div>
 			<div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg><span><strong>Easy payment</strong>Card, Zelle, Venmo, Cash App</span></div>
 		</div>
@@ -68,10 +67,10 @@ $faq   = array(
 		<div class="wrap split">
 			<div>
 				<span class="eyebrow">Local pickup</span>
-				<h2>Pick up today in Long Beach</h2>
-				<p>Order online, choose local pickup or delivery, and we’ll confirm a time by text or email. Most orders are ready the same day.</p>
+				<h2>Same-day delivery in Long Beach</h2>
+				<p>Order anytime, 7 days a week. Choose pickup or delivery to <?php echo esc_html( lbt_opt( 'delivery_area' ) ); ?>, and we’ll confirm a time by text. Most orders arrive the same day.</p>
 				<h3>Is this legit?</h3>
-				<p>Every lot we sell is sent to an independent analytical lab. Match the lot number on your vial to its report before you leave.</p>
+				<p>Every vial is sealed and lot-numbered, and you can meet us in person. Questions before you buy? Text us and a real person answers.</p>
 				<h3>How do I pay?</h3>
 				<p>Card (secure Stripe link), Zelle, Venmo or Cash App. Your order page tells you exactly what to send.</p>
 			</div>

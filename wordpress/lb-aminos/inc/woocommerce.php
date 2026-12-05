@@ -34,7 +34,7 @@ add_filter( 'woocommerce_output_related_products_args', function ( $args ) {
 // Shop page intro.
 add_action( 'woocommerce_archive_description', function () {
 	if ( is_shop() ) {
-		echo '<p class="lead">Every compound ships as a sealed, lyophilized vial with a lot number you can match to its lab report. For laboratory research use only.</p>';
+		echo '<p class="lead">Every compound ships as a sealed, lyophilized, lot-numbered vial. Local pickup, same-day delivery in Long Beach, or US shipping. For laboratory research use only.</p>';
 	}
 }, 5 );
 
@@ -71,7 +71,7 @@ add_action( 'woocommerce_single_product_summary', function () {
 	if ( lba_opt( 'bulk_on' ) ) {
 		echo '<details class="tiers"><summary>Bulk pricing on this compound</summary><table>' . $rows . '</table></details>'; // phpcs:ignore
 	}
-	echo '<ul class="ticks"><li>Local pickup in Long Beach, usually same day</li><li>Pay by card, Zelle, Venmo or Cash App</li><li>Sealed lyophilized vial, lot-numbered</li></ul></div>';
+	echo '<ul class="ticks"><li>Same-day delivery or pickup in Long Beach</li><li>Pay by card, Zelle, Venmo or Cash App</li><li>Sealed lyophilized vial, lot-numbered</li></ul></div>';
 }, 35 );
 
 add_action( 'woocommerce_after_single_product_summary', 'lbt_research_details', 5 );
@@ -131,6 +131,7 @@ function lbt_research_details() {
 					</dl>
 				</div>
 			<?php endif; ?>
+			<?php if ( lbt_labs() ) : ?>
 			<div class="panel">
 				<h3>Lab report</h3>
 				<?php if ( $d['coa'] ) : ?>
@@ -141,6 +142,7 @@ function lbt_research_details() {
 					<a class="btn btn-ghost btn-sm" href="<?php echo esc_url( lbt_url( 'coa' ) ); ?>">All lab reports</a>
 				<?php endif; ?>
 			</div>
+			<?php endif; ?>
 			<div class="panel panel-dark">
 				<h3>Research use only</h3>
 				<p>Sold strictly for in-vitro laboratory research. Not a drug, food, supplement or cosmetic. Not for human or animal use. We don't provide dosing or preparation guidance.</p>

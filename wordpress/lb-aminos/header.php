@@ -22,7 +22,7 @@
 				wp_nav_menu( array( 'theme_location' => 'primary', 'container' => false, 'menu_class' => 'menu', 'depth' => 1 ) );
 			} else {
 				echo '<ul class="menu">';
-				foreach ( array( 'shop' => 'Shop', 'coa' => 'Lab reports', 'local-pickup' => 'Local pickup', 'peptide-basics' => 'Learn', 'about' => 'About', 'contact' => 'Contact' ) as $slug => $label ) {
+				foreach ( array( 'shop' => 'Shop', 'local-pickup' => 'Pickup & delivery', 'peptide-basics' => 'Learn', 'about' => 'About', 'contact' => 'Contact' ) as $slug => $label ) {
 					echo '<li><a href="' . esc_url( lbt_url( $slug ) ) . '">' . esc_html( $label ) . '</a></li>';
 				}
 				echo '</ul>';
@@ -37,7 +37,7 @@
 				</a>
 				<a class="btn btn-primary btn-sm hide-sm" href="<?php echo esc_url( lbt_url( 'shop' ) ); ?>">Shop now</a>
 			<?php else : ?>
-				<a class="btn btn-primary btn-sm hide-sm" href="tel:<?php echo esc_attr( lbt_tel( lbt_opt( 'phone' ) ) ); ?>">Text to order</a>
+				<a class="btn btn-primary btn-sm hide-sm" href="<?php echo esc_url( lbt_sms() ); ?>">Text to order</a>
 			<?php endif; ?>
 			<button class="menu-btn" aria-controls="site-nav" aria-expanded="false" aria-label="Menu"><span></span><span></span></button>
 		</div>

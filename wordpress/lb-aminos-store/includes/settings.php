@@ -13,13 +13,13 @@ function lba_sanitize_settings( $in ) {
 	$d   = lba_defaults();
 	$out = array();
 	foreach ( $d as $k => $v ) {
-		if ( in_array( $k, array( 'bulk_on', 'bogo_on', 'age_gate' ), true ) ) {
+		if ( in_array( $k, array( 'bulk_on', 'bogo_on', 'age_gate', 'show_labs' ), true ) ) {
 			$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 		} elseif ( is_int( $v ) ) {
 			$out[ $k ] = isset( $in[ $k ] ) ? max( 0, (float) $in[ $k ] ) : $v;
 		} elseif ( 'pickup_hours' === $k ) {
 			$out[ $k ] = isset( $in[ $k ] ) ? sanitize_textarea_field( $in[ $k ] ) : $v;
-		} elseif ( 'email' === $k ) {
+		} elseif ( 'email' === $k || 'alert_email' === $k ) {
 			$out[ $k ] = isset( $in[ $k ] ) ? sanitize_email( $in[ $k ] ) : $v;
 		} else {
 			$out[ $k ] = isset( $in[ $k ] ) ? sanitize_text_field( $in[ $k ] ) : $v;
@@ -105,6 +105,8 @@ function lba_settings_page() {
 				$f( 'email', 'Email', '', 'email' );
 				$f( 'city', 'City' );
 				$f( 'pickup_hours', 'Pickup hours', 'One per line: Day | Hours', 'textarea' );
+				$f( 'delivery_area', 'Delivery area' );
+				$f( 'telegram_url', 'Telegram group link', 'Shown in the footer and contact page. Leave blank to hide.' );
 				?>
 			</table>
 			<h2>4. Pricing &amp; delivery</h2>
@@ -117,7 +119,20 @@ function lba_settings_page() {
 				$f( 'delivery_free', 'Free local delivery over ($)', '', 'number' );
 				$f( 'ship_fee', 'Shipping fee ($)', '', 'number' );
 				$f( 'ship_free', 'Free shipping over ($)', '', 'number' );
+				$f( 'first_code', 'First-order code', '10% off a customer\'s first order. Created as a WooCommerce coupon by setup.' );
 				$f( 'age_gate', '21+ entry screen', 'Ask visitors to confirm age and research use before entering the site.', 'checkbox' );
+				$f( 'show_labs', 'Show lab reports', 'Turn on once you have COAs to publish. Off hides COA badges, the Lab reports menu item and COA panels.', 'checkbox' );
+				?>
+			</table>
+			<h2>5. New-order alerts</h2>
+			<p>Every order pings each channel you fill in, so one flaky app can't make you miss an order. WooCommerce also emails the store address. <a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=lba_test_alert' ), 'lba_test_alert' ) ); ?>">Send a test alert</a> after saving.</p>
+			<table class="form-table">
+				<?php
+				$f( 'ntfy_topic', 'ntfy topic', 'Free phone push: install the ntfy app, subscribe to a long random topic name, paste the same name here.' );
+				$f( 'ntfy_server', 'ntfy server', 'Leave as https://ntfy.sh unless you run your own.' );
+				$f( 'tg_token', 'Telegram bot token', 'From @BotFather.' );
+				$f( 'tg_chat', 'Telegram chat ID', 'Message your bot once, then open api.telegram.org/bot<token>/getUpdates to find it.' );
+				$f( 'alert_email', 'Extra alert email', 'Optional second address for new-order emails.', 'email' );
 				?>
 			</table>
 			<?php submit_button( 'Save settings' ); ?>

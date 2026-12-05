@@ -38,8 +38,20 @@ function lbt_opt( $key ) {
 		'city'       => 'Long Beach, CA',
 		'promo_text' => '',
 		'age_gate'   => 1,
+		'show_labs'  => 0,
+		'telegram_url' => 'https://t.me/lbaminosgroup',
+		'delivery_area' => 'Long Beach and neighboring cities',
 	);
 	return isset( $fallback[ $key ] ) ? $fallback[ $key ] : '';
+}
+
+function lbt_labs() {
+	return (bool) lbt_opt( 'show_labs' );
+}
+
+/** sms: link that opens a text to the store with a starter message. */
+function lbt_sms( $text = "Hi LB Aminos, I'd like to place an order:" ) {
+	return 'sms:' . lbt_tel( lbt_opt( 'phone' ) ) . '?&body=' . rawurlencode( $text );
 }
 
 function lbt_tel( $phone ) {
@@ -142,7 +154,7 @@ function lbt_card( $it ) {
 		<div class="card-body">
 			<h3><a href="<?php echo esc_url( $it['url'] ); ?>"><?php echo esc_html( $it['name'] ); ?></a></h3>
 			<p class="card-size"><?php echo esc_html( $it['sizes'] ); ?></p>
-			<p class="card-meta mono"><?php echo $it['coa'] ?? '' ? 'COA on file' : 'COA pending'; ?> · <span class="<?php echo $it['instock'] ? 'ok' : 'warn'; ?>"><?php echo $it['instock'] ? 'In stock' : 'Out of stock'; ?></span></p>
+			<p class="card-meta mono"><?php echo lbt_labs() ? ( ( $it['coa'] ?? '' ) ? 'COA on file · ' : 'COA pending · ' ) : ''; ?><span class="<?php echo $it['instock'] ? 'ok' : 'warn'; ?>"><?php echo $it['instock'] ? 'In stock' : 'Out of stock'; ?></span></p>
 			<p class="card-price"><?php echo wp_kses_post( $it['price'] ); ?></p>
 			<div class="card-btns">
 				<a class="btn btn-ghost btn-sm" href="<?php echo esc_url( $it['url'] ); ?>">Details</a>

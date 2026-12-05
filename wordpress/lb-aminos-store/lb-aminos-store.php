@@ -31,6 +31,7 @@ add_action( 'plugins_loaded', function () {
 	require_once LBA_DIR . 'includes/shipping.php';
 	require_once LBA_DIR . 'includes/checkout.php';
 	require_once LBA_DIR . 'includes/gateways.php';
+	require_once LBA_DIR . 'includes/alerts.php';
 }, 20 );
 
 // Declare compatibility with WooCommerce's order storage (HPOS).

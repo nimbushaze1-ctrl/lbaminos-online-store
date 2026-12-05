@@ -84,6 +84,7 @@ function lba_run_setup() {
 		$parts[] = lba_setup_products() . ' products';
 		lba_setup_shipping();
 		lba_setup_gateways();
+		lba_setup_coupon();
 	}
 	lba_setup_menu();
 	update_option( 'lba_setup_done', current_time( 'M j, Y g:i a' ) );
@@ -383,11 +384,13 @@ function lba_setup_shipping() {
 	$local = new WC_Shipping_Zone();
 	$local->set_zone_name( 'Long Beach area' );
 	$local->set_zone_order( 0 );
-	$local->add_location( 'US:CA', 'state' );
+	// Long Beach (908xx) and neighboring cities (907xx: Lakewood, Signal Hill, Carson, Seal Beach, San Pedro, Wilmington).
+	$local->add_location( 'US', 'country' );
+	$local->add_location( '907*', 'postcode' );
 	$local->add_location( '908*', 'postcode' );
 	$local->save();
 	lba_add_method( $local, 'local_pickup', array( 'title' => 'Local pickup in Long Beach (free, by appointment)', 'cost' => '0' ) );
-	$ids['delivery'][] = lba_add_method( $local, 'flat_rate', array( 'title' => 'Local delivery (Long Beach area)', 'cost' => (string) lba_opt( 'delivery_fee' ) ) );
+	$ids['delivery'][] = lba_add_method( $local, 'flat_rate', array( 'title' => 'Same-day local delivery (Long Beach & nearby)', 'cost' => (string) lba_opt( 'delivery_fee' ) ) );
 	$ids['ship'][]     = lba_add_method( $local, 'flat_rate', array( 'title' => 'Shipping, 2-day (US)', 'cost' => (string) lba_opt( 'ship_fee' ) ) );
 
 	$us = new WC_Shipping_Zone();
@@ -425,6 +428,26 @@ function lba_setup_gateways() {
 	update_option( 'woocommerce_gateway_order', $order );
 }
 
+/* ---------- First-order coupon ---------- */
+
+function lba_setup_coupon() {
+	$code = strtoupper( trim( (string) lba_opt( 'first_code' ) ) );
+	if ( ! $code || ! class_exists( 'WC_Coupon' ) ) {
+		return;
+	}
+	$coupon = new WC_Coupon( $code );
+	if ( ! $coupon->get_id() ) {
+		$coupon = new WC_Coupon();
+		$coupon->set_code( $code );
+	}
+	$coupon->set_discount_type( 'percent' );
+	$coupon->set_amount( 10 );
+	$coupon->set_individual_use( true );
+	$coupon->set_usage_limit_per_user( 1 );
+	$coupon->set_description( '10% off a first order (LB Aminos).' );
+	$coupon->save();
+}
+
 /* ---------- Menu ---------- */
 
 function lba_setup_menu() {
@@ -441,7 +464,7 @@ function lba_setup_menu() {
 		if ( function_exists( 'wc_get_page_id' ) && wc_get_page_id( 'shop' ) > 0 ) {
 			$items[] = array( 'Shop', wc_get_page_id( 'shop' ) );
 		}
-		foreach ( array( 'coa' => 'Lab reports', 'local-pickup' => 'Local pickup', 'peptide-basics' => 'Learn', 'about' => 'About', 'contact' => 'Contact' ) as $slug => $label ) {
+		foreach ( array_merge( lba_opt( 'show_labs' ) ? array( 'coa' => 'Lab reports' ) : array(), array( 'local-pickup' => 'Pickup & delivery', 'peptide-basics' => 'Learn', 'about' => 'About', 'contact' => 'Contact' ) ) as $slug => $label ) {
 			$pg = get_page_by_path( $slug );
 			if ( $pg ) {
 				$items[] = array( $label, $pg->ID );

@@ -308,3 +308,8 @@ form.checkout{display:grid;gap:2rem}
 .lba-pay-table th,.lba-pay-table td{padding:.7rem 1rem;border-bottom:1px solid var(--line);text-align:left}
 .lba-pay-table th{color:var(--muted);font-weight:500;width:35%}
 .woocommerce-customer-details address{font-style:normal;background:#fff;border:1px solid var(--line);border-radius:4px;padding:1rem}
+.nowrap{white-space:nowrap}
+.wc-proceed-to-checkout a.checkout-button,.wc-proceed-to-checkout a.checkout-button:visited{background:var(--ink);color:#fff!important;display:flex;text-decoration:none}
+table.shop_table .coupon input.input-text{min-width:170px}
+.woocommerce-shipping-methods{list-style:none;padding:0;margin:0}
+.woocommerce-shipping-methods li{margin:.25rem 0}
