@@ -24,6 +24,10 @@ mkdir -p wp-content/uploads && chown www-data:www-data wp-content/uploads
     $WP plugin delete akismet hello >/dev/null 2>&1
     FIRST=1
   fi
+  # Keep the admin password in sync with the Railway variable, so changing it there takes effect on the next deploy.
+  if [ -n "${WP_ADMIN_PASSWORD}" ]; then
+    $WP user update "${WP_ADMIN_USER:-lbadmin}" --user_pass="${WP_ADMIN_PASSWORD}" --skip-email >/dev/null 2>&1 && echo "[lba-boot] admin password synced"
+  fi
   $WP option update home "${WP_HOME}" >/dev/null; $WP option update siteurl "${WP_HOME}" >/dev/null
   $WP plugin activate woocommerce lb-aminos-store >/dev/null
   $WP theme activate lb-aminos >/dev/null
