@@ -121,3 +121,20 @@ function lba_wallets() {
 function lba_memo_code( $order ) {
 	return 'LB-' . str_pad( (string) $order->get_order_number(), 6, '0', STR_PAD_LEFT );
 }
+
+/**
+ * Hosting can preset settings with environment variables named LBA_<SETTING>, e.g. LBA_NTFY_TOPIC.
+ * Called on each boot by the Railway container; values typed in the dashboard win for unset variables.
+ */
+function lba_env_settings() {
+	$saved = get_option( 'lba_settings', array() );
+	$saved = is_array( $saved ) ? $saved : array();
+	$out   = array_merge( lba_defaults(), $saved );
+	foreach ( array_keys( lba_defaults() ) as $k ) {
+		$v = getenv( 'LBA_' . strtoupper( $k ) );
+		if ( false !== $v && '' !== $v ) {
+			$out[ $k ] = $v;
+		}
+	}
+	update_option( 'lba_settings', $out );
+}
