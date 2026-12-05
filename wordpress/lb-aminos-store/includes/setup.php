@@ -453,6 +453,10 @@ function lba_setup_coupon() {
 function lba_setup_menu() {
 	$name = 'LB Aminos main menu';
 	$menu = wp_get_nav_menu_object( $name );
+	if ( $menu && ! get_term_meta( $menu->term_id, '_lba_edited', true ) ) {
+		wp_delete_nav_menu( $menu->term_id ); // Rebuild our default menu so it picks up new pages.
+		$menu = null;
+	}
 	if ( $menu ) {
 		$menu_id = $menu->term_id;
 	} else {

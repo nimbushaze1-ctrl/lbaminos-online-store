@@ -1,0 +1,64 @@
+{
+ "pages": [
+  {
+   "slug": "about",
+   "title": "About LB Aminos",
+   "group": "About",
+   "html": "<p>LB Aminos is a Long Beach, California supplier of research-grade peptides. We stock a focused catalog.</p><p>We keep things local: you can pick up in person and talk to the people who run the business.</p><h2>What we don’t do</h2><p>We don’t provide dosing or preparation guidance, we don’t sell for human or veterinary use, and we don’t make health claims about any product.</p>"
+  },
+  {
+   "slug": "peptide-basics",
+   "title": "Peptide fundamentals",
+   "group": "Learn",
+   "html": "<p>Peptides are short chains of amino acids joined by peptide bonds, typically between 2 and 50 residues. Research peptides are usually made by solid-phase peptide synthesis (SPPS), purified by preparative HPLC and freeze-dried (lyophilized) into a stable powder.</p><h2>Why purity matters</h2><p>Synthesis can leave truncated or deletion sequences and residual reagents. In an assay, these impurities can confound results, so purity (HPLC) and identity (mass spectrometry) should be confirmed for every lot.</p><h2>Blends</h2><p>Some products, like KLOW, combine several peptides in one vial. Each component’s labeled amount is listed on the product page and the lot report.</p>"
+  },
+  {
+   "slug": "handling-storage",
+   "title": "Handling & storage",
+   "group": "Learn",
+   "html": "<p>Lyophilized peptides are most stable sealed, dry, cold and dark.</p><ul><li><b>Long-term:</b> −20 °C or colder, sealed, protected from light.</li><li><b>Short-term:</b> 2–8 °C is acceptable for a few weeks.</li><li><b>Before opening:</b> let a sealed vial reach room temperature to limit moisture uptake.</li><li><b>Avoid:</b> repeated freeze–thaw cycles, humidity and direct light.</li></ul><p>We store all inventory at −20 °C until pickup or shipment. Shipped orders travel sealed; lyophilized material tolerates normal transit times.</p>"
+  },
+  {
+   "slug": "reading-a-coa",
+   "title": "Reading a COA",
+   "group": "Learn",
+   "html": "<p>A certificate of analysis (COA) is the lab’s report on a specific lot. Here’s what to check.</p><ol><li><b>Lot number</b> must match your vial exactly.</li><li><b>Purity (HPLC)</b> is the share of the sample that is the target peptide.</li><li><b>Identity (MS)</b> confirms the measured mass matches the sequence.</li><li><b>Measured content</b> compares actual peptide in the vial with the labeled amount.</li><li><b>Verification code</b> lets you confirm with the lab that the report is genuine.</li></ol><p>See every published report in our <a href=\"/coa\">COA library</a>.</p>"
+  },
+  {
+   "slug": "shipping",
+   "title": "Shipping",
+   "group": "Help",
+   "html": "<ul><li><b>Local pickup</b> in Long Beach: free, by appointment, usually same day.</li><li><b>Local delivery</b> in the Long Beach area: $10, free over $150.</li><li><b>US shipping</b> by 2-day service: $15, free over $200. Orders paid by 1 pm Pacific ship the same business day.</li></ul><p>We currently ship to US addresses only. International shipping is planned.</p><p class=\"muted small\">Rates are placeholders until launch.</p>"
+  },
+  {
+   "slug": "refunds",
+   "title": "Returns & refunds",
+   "group": "Help",
+   "html": "<p>Because research materials must stay sealed and cold to remain reliable, we can’t accept returns of opened or used product.</p><ul><li><b>Damaged or wrong item:</b> contact us within 7 days of receipt with your order number and a photo. We’ll replace it or refund it.</li><li><b>Lost shipment:</b> we’ll work with the carrier and reship or refund.</li><li><b>Cancelled orders:</b> unpaid orders expire automatically. Paid orders can be cancelled before they ship or are picked up.</li></ul><p>Refunds go back through the original payment method where possible.</p>"
+  },
+  {
+   "slug": "terms",
+   "title": "Terms of sale",
+   "group": "Legal",
+   "html": "<p>By purchasing from LB Aminos you confirm that you are at least 21 years old and that all products are purchased for lawful laboratory research use only.</p><ul><li>Products are not for human or veterinary use, and are not drugs, foods, supplements or cosmetics.</li><li>You are responsible for handling products safely and in compliance with applicable laws and regulations.</li><li>We may refuse or cancel any order, including any order that references human or animal use.</li><li>Product information is provided for research context only and is not a claim of safety or efficacy.</li><li>Orders are confirmed once payment is received. Card payments are processed by Stripe; Zelle, Cash App and Venmo payments are subject to those services’ terms.</li><li>Our liability is limited to the purchase price of the product.</li></ul><p class=\"small muted\">Template text. Have a lawyer review before launch.</p>"
+  },
+  {
+   "slug": "privacy",
+   "title": "Privacy policy",
+   "group": "Legal",
+   "html": "<p>We collect only what we need to process and deliver your order: your name, email, phone, delivery address and order details. Card payments are handled by Stripe through a payment link; we never receive or store card details. For Zelle, Cash App or Venmo we see only what those services show us, such as your name and the amount.</p><p>We use your email to send order updates and, if you sign up, restock and lot-report emails. We don’t sell your information. Contact antwest2727@gmail.com to request access to or deletion of your data.</p><p class=\"small muted\">Template text. Have a lawyer review before launch.</p>"
+  },
+  {
+   "slug": "research-use",
+   "title": "Research-use policy",
+   "group": "Legal",
+   "html": "<p>All LB Aminos products are sold strictly for in-vitro laboratory research and analytical use.</p><ul><li>Not for human consumption, injection or any use in humans or animals.</li><li>We do not provide dosing, administration, reconstitution or preparation guidance.</li><li>We do not make health, therapeutic or weight-related claims about any product.</li><li>Orders or messages that reference personal or animal use will be cancelled and refunded.</li><li>Buyers must be 21 or older.</li></ul>"
+  },
+  {
+   "slug": "disclaimer",
+   "title": "Disclaimer",
+   "group": "Legal",
+   "html": "<p>The information on this website is provided for educational and research reference only. Literature citations are for scientific context and do not imply that any product is safe or effective for any purpose. Statements on this site have not been evaluated by the Food and Drug Administration. Products are not intended to diagnose, treat, cure or prevent any disease.</p>"
+  }
+ ]
+}
