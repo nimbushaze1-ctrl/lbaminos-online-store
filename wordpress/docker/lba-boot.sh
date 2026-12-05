@@ -1,6 +1,9 @@
 #!/bin/bash
 # Copies WordPress into place (official entrypoint), then installs and configures the store on first boot.
 set -e
+# Railway can start the container with an extra Apache MPM enabled; keep only prefork (needed by mod_php).
+rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.*
+[ -e /etc/apache2/mods-enabled/mpm_prefork.load ] || a2enmod mpm_prefork >/dev/null
 cd /var/www/html
 # Theme, plugin and WooCommerce come from the image on every deploy (uploads live on the volume).
 mkdir -p wp-content/uploads && chown www-data:www-data wp-content/uploads
