@@ -109,10 +109,10 @@ function lba_wallets() {
 		$w['zelle'] = array( 'label' => 'Zelle', 'handle' => lba_opt( 'zelle' ), 'blurb' => 'Send from your bank app.' );
 	}
 	if ( lba_opt( 'venmo' ) ) {
-		$w['venmo'] = array( 'label' => 'Venmo', 'handle' => lba_opt( 'venmo' ), 'blurb' => 'Send to our Venmo.' );
+		$w['venmo'] = array( 'label' => 'Venmo', 'handle' => '@' . ltrim( lba_opt( 'venmo' ), '@$' ), 'blurb' => 'Send to our Venmo.' );
 	}
 	if ( lba_opt( 'cashapp' ) ) {
-		$w['cashapp'] = array( 'label' => 'Cash App', 'handle' => lba_opt( 'cashapp' ), 'blurb' => 'Send to our $cashtag.' );
+		$w['cashapp'] = array( 'label' => 'Cash App', 'handle' => '$' . ltrim( lba_opt( 'cashapp' ), '@$' ), 'blurb' => 'Send to our $cashtag.' );
 	}
 	return $w;
 }
