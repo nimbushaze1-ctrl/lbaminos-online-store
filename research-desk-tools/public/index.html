@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Research Desk Tools</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand"><span class="mark">RD</span><span>Research Desk <b>Tools</b></span></div>
+    <button id="logout" class="ghost" hidden>Sign out</button>
+  </div>
+  <div class="stripe"><i></i><i></i><i></i><i></i><i></i></div>
+</header>
+
+<main class="wrap">
+  <section id="gate" class="gate" hidden>
+    <h1>Member tools</h1>
+    <p>Price checker, order builder and vial math for Premium members of The Research Desk.</p>
+    <form id="gate-form">
+      <label for="code">Access code</label>
+      <div class="row">
+        <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter this month's code" required>
+        <button type="submit">Unlock</button>
+      </div>
+      <p id="gate-err" class="err" role="alert"></p>
+    </form>
+    <p class="muted">Find the current code in the <b>Supplier Directory</b> course inside the group. Codes change monthly.</p>
+  </section>
+
+  <section id="app" hidden>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="prices" aria-selected="true">Price checker</button>
+      <button role="tab" data-tab="order">Order builder</button>
+      <button role="tab" data-tab="math">Vial math</button>
+    </nav>
+
+    <div id="tab-prices" class="tab">
+      <div class="filters">
+        <input id="q" type="search" placeholder="Search a product, e.g. Retatrutide" list="products" autocomplete="off">
+        <datalist id="products"></datalist>
+        <select id="cat"><option value="">All categories</option></select>
+        <select id="ship"><option value="">Ships from: any</option></select>
+      </div>
+      <p id="meta" class="muted"></p>
+      <div id="results"></div>
+    </div>
+
+    <div id="tab-order" class="tab" hidden>
+      <div class="card">
+        <h2>1. Add what you want</h2>
+        <div class="add-row">
+          <input id="o-product" list="products" placeholder="Product" autocomplete="off">
+          <select id="o-strength"><option value="">Strength</option></select>
+          <input id="o-qty" type="number" min="1" value="1" aria-label="Kits">
+          <button id="o-add">Add</button>
+        </div>
+        <p class="muted small">Quantity is in kits (most kits are 10 vials).</p>
+        <ul id="o-list" class="olist"></ul>
+      </div>
+      <div class="card">
+        <h2>2. Compare vendors</h2>
+        <div id="o-compare"><p class="muted">Add at least one item.</p></div>
+      </div>
+      <div class="card" id="o-msg-card" hidden>
+        <h2>3. Send your order</h2>
+        <textarea id="o-msg" rows="9"></textarea>
+        <div class="row">
+          <button id="o-copy">Copy message</button>
+          <a id="o-contact" class="btn ghost" target="_blank" rel="noopener noreferrer">Open vendor contact</a>
+        </div>
+        <p class="muted small">Always confirm the final total, shipping and payment method with the vendor before paying. Never pay to a personal account you can't verify.</p>
+      </div>
+    </div>
+
+    <div id="tab-math" class="tab" hidden>
+      <div class="card">
+        <h2>Reconstitution math</h2>
+        <div class="grid3">
+          <label>Peptide in vial (mg)<input id="m-mg" type="number" min="0" step="any" value="10"></label>
+          <label>Water added (mL)<input id="m-ml" type="number" min="0" step="any" value="2"></label>
+          <label>Amount to measure (mcg)<input id="m-mcg" type="number" min="0" step="any" value="250"></label>
+        </div>
+        <div id="m-out" class="mathout"></div>
+        <p class="muted small">Arithmetic only. This converts between mg, mcg, mL and syringe units. It is not a dose recommendation, and nothing here is medical advice.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot muted small">For laboratory research use only. Not for human consumption. Prices are as reported on the date shown; confirm with the vendor. The Research Desk is not affiliated with any vendor listed.</footer>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
