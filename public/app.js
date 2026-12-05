@@ -139,7 +139,7 @@
       const rows = Object.entries(c).map(([sku, q]) => {
         const x = variant(sku);
         if (!x) return "";
-        return `<div class="line" style="--pc:${x.p.color}"><img src="${x.p.img}" alt="" width="60" height="128"><div><b><a href="/product/${x.p.slug}">${esc(x.p.name)}</a></b> <span class="muted">${esc(x.v.size)}</span><div class="qty small"><button type="button" data-q="${sku}" data-d="-1" aria-label="Fewer">−</button><span class="mono">${q}</span><button type="button" data-q="${sku}" data-d="1" aria-label="More">+</button><button type="button" class="link" data-rm="${sku}">Remove</button></div></div><div class="mono" data-line="${sku}"></div></div>`;
+        return `<div class="line" style="--pc:${x.p.color}"><img src="${x.p.img}" alt="" width="60" height="128"><div><b><a href="/product/${x.p.slug}">${esc(x.p.name)}</a></b> <span class="muted">${esc(x.v.size)}</span><div class="line-ctl"><div class="qty small"><button type="button" data-q="${sku}" data-d="-1" aria-label="Fewer">−</button><span class="mono">${q}</span><button type="button" data-q="${sku}" data-d="1" aria-label="More">+</button></div><button type="button" class="link" data-rm="${sku}">Remove</button></div></div><div class="mono" data-line="${sku}"></div></div>`;
       }).join("");
       lines.innerHTML = rows || `<p class="muted">Your cart is empty. <a href="/shop">Browse the catalog</a>.</p>`;
       quote();
