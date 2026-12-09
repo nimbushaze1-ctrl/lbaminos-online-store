@@ -402,6 +402,17 @@ form.inline{display:inline-flex;gap:.3rem;margin:.2rem .2rem 0 0}
 .community-card h3{margin:0}.community-card p{margin:0 0 .6rem;flex:1}
 .community-card.is-soon{opacity:.7}
 .soon-pill{display:inline-block;padding:.35rem .75rem;border:1px dashed var(--line);border-radius:999px;font-size:.85rem}
+
+/* order page: placed -> paid -> ready / out for delivery -> done */
+.order-progress{list-style:none;margin:1.4rem 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+.order-progress li{position:relative;padding-top:1.4rem;font-size:.8rem;color:var(--muted);text-align:center}
+.order-progress li::before{content:"";position:absolute;top:.35rem;left:0;right:0;height:4px;border-radius:2px;background:var(--sunk)}
+.order-progress li::after{content:"";position:absolute;top:0;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--surface);border:2px solid var(--sunk);box-sizing:border-box}
+.order-progress li.done::before,.order-progress li.now::before{background:var(--ok)}
+.order-progress li.done::after{background:var(--ok);border-color:var(--ok)}
+.order-progress li.now::after{background:var(--surface);border-color:var(--ok);border-width:4px}
+.order-progress li.now{color:var(--ink);font-weight:600}
+.admin .ledger .pill,.admin .ledger td.mono a{white-space:nowrap}
 /* COA Coalition verification badge (product page) */
 .coa-verify{margin:1.2rem 0 1rem}
 .coa-verify-label{margin:0 0 .5rem}

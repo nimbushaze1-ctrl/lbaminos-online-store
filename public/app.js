@@ -280,18 +280,19 @@
   }
 
   // ---- order page: the cart is done once an order exists. While awaiting payment, check every 20s
-  // and reload when ant marks it paid/cancelled or adds a card payment link. ----
+  // and reload when ant moves it to the next step (paid, ready, delivered), cancels it or adds a card payment link. ----
   const ord = $("[data-order]");
   if (ord) {
     store.set("lb_cart", {}); renderCount();
-    if (ord.dataset.status === "pending") {
+    const st = ord.dataset.status;
+    if (st === "pending" || st === "paid" || st === "ready") {
       const id = ord.dataset.order;
       let link = null, first = true;
       const poll = async () => {
         try {
           const r = await fetch(`/api/order/${id}`, { cache: "no-store" });
           const d = await r.json();
-          if (d.status && d.status !== "pending") return location.reload();
+          if ((d.stage || d.status) && (d.stage || d.status) !== st) return location.reload();
           if (first) { link = d.pay_link; first = false; } else if (d.pay_link !== link) return location.reload();
         } catch {}
         setTimeout(poll, 20000);
@@ -330,8 +331,8 @@
         if (!r.ok) return (m.textContent = d.error);
         if (d.orders.length === 1) return (location.href = d.orders[0].url);
         m.textContent = `${d.orders.length} orders found.`;
-        const label = { pending: "Awaiting payment", paid: "Paid", fulfilled: "Completed", cancelled: "Cancelled" };
-        out.innerHTML = `<ul class="track-list">${d.orders.map((o) => `<li><a href="${esc(o.url)}"><b class="mono">${esc(o.ref)}</b><span>${new Date(o.date).toLocaleDateString()} · ${o.items} item${o.items === 1 ? "" : "s"} · ${money(o.total)}</span><em class="pill">${esc(label[o.status] || o.status)}</em></a></li>`).join("")}</ul>`;
+        const label = { pending: "Awaiting payment", paid: "Paid", ready: "On its way", fulfilled: "Completed", cancelled: "Cancelled" };
+        out.innerHTML = `<ul class="track-list">${d.orders.map((o) => `<li><a href="${esc(o.url)}"><b class="mono">${esc(o.ref)}</b><span>${new Date(o.date).toLocaleDateString()} · ${o.items} item${o.items === 1 ? "" : "s"} · ${money(o.total)}</span><em class="pill">${esc(o.label || label[o.status] || o.status)}</em></a></li>`).join("")}</ul>`;
       } catch { m.textContent = "Lookup failed. Please try again."; }
     });
   }
