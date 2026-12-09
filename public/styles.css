@@ -396,3 +396,8 @@ form.inline{display:inline-flex;gap:.3rem;margin:.2rem .2rem 0 0}
 .track-list{list-style:none;padding:0;margin:1rem 0;display:grid;gap:.5rem}
 .track-list a{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:12px;text-decoration:none}
 .track-list a:hover{border-color:currentColor}.track-list em{margin-left:auto;font-style:normal}
+/* COA Coalition verification badge (product page) */
+.coa-verify{margin:1.2rem 0 1rem}
+.coa-verify-label{margin:0 0 .5rem}
+.coa-badge[hidden],.coa-none[hidden]{display:none}
+.coa-none{margin:.3rem 0 0}
