@@ -23,7 +23,13 @@ Node 22 + Express, SQLite (built into Node), server-rendered pages. One dependen
   the order's "Paste Stripe link" box in /admin, and text the customer their order page. When Stripe shows it paid, press **Mark paid**.
 - **Zelle / Cash App / Venmo:** the order page shows your handle, the amount and the memo code. When the money
   arrives with that code, press **Mark paid**. Mark paid issues the referral code and activates Lab Boxes.
-- **Phone alerts:** set `NTFY_TOPIC` and subscribe to that topic in the free ntfy app; every new order sends a push with the items, total, payment method, memo code and contact details.
+- **Order alerts:** every new order goes to each channel you set up, so one flaky app can't lose an order. Set at least two.
+  - ntfy (phone push, free): `NTFY_TOPIC`, subscribe to it in the ntfy app. Sent at urgent priority.
+  - Telegram: `TELEGRAM_BOT_TOKEN` (from @BotFather) and `TELEGRAM_CHAT_ID` (message your bot, then open `https://api.telegram.org/bot<token>/getUpdates`).
+  - Email: `RESEND_API_KEY` (free resend.com account) and `ALERT_EMAIL_TO`; optional `ALERT_EMAIL_FROM` once lbaminos.com is verified in Resend.
+  - A failed channel is retried with backoff (about 8 tries over 2 hours); failures show in the logs as `[notify]`.
+  - `ALERT_REMINDER_MIN` (default 20, 0 = off): one "Still waiting" alert if an order is still unpaid after that many minutes.
+  - /admin shows which channels are on and has a **Send test alert** button.
 - **Cancel** releases an unpaid order. New orders also appear in the logs as `[orders] NEW ...`.
 
 ## Deploy to Railway
@@ -33,3 +39,17 @@ Node 22 + Express, SQLite (built into Node), server-rendered pages. One dependen
    `VENMO_HANDLE`. Leave `CHECKOUT_ENABLED=false` until prices are real.
 4. Generate a domain (or add `shop.lbaminos.com` as a custom domain) and set `SITE_URL` to it.
 5. Set `CHECKOUT_ENABLED=true` and place a test order to check the instructions page.
+
+## Auto payment matching (Cash App, Venmo, Zelle)
+
+Payment receipt emails can mark orders paid on their own:
+
+1. Railway: set `INBOUND_EMAIL_SECRET` to a long random string.
+2. Cloudflare (lbaminos.com): Email > Email Routing > enable. Workers > create a Worker, paste `cloudflare/payment-email-worker.js`, add variables `STORE_URL=https://lbaminos.com` and `INBOUND_EMAIL_SECRET` (as a secret). Routing rules: `payments@lbaminos.com` → that Worker.
+3. Gmail: Settings > Forwarding > add `payments@lbaminos.com`. The confirmation code shows up in /admin under **Payment emails**. Then make a filter for emails from Cash App, Venmo and your bank's Zelle alerts → Forward to `payments@lbaminos.com`.
+
+Rules (lib/paymatch.js): an order is marked paid only when the email has a valid DKIM signature from a payment sender domain matching its From address, includes the order's LB- code, and the amount covers the total. Anything else (no code, short amount, unverified) only sends a "Check payment" alert. Extra bank domains: `PAYMENT_SENDER_DOMAINS` (comma-separated). Every email is listed on /admin.
+
+## Tracker log
+
+Each paid order writes one `[orders] PAID_JSON {...}` line to the logs (ref, date, customer, items, discount, total, pay method). A nightly scheduled task reads these from Railway and adds the sales to the LB Aminos Tracker app.
