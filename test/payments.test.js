@@ -236,3 +236,51 @@ test("order lookup by order code, or by phone + email", async () => {
   const pageHtml = await page("/track");
   assert.match(pageHtml, /Order code or phone number/);
 });
+
+test("fulfillment: paid -> out for delivery -> delivered, shown on admin, order page and lookup", async () => {
+  require("../routes/checkout")._resetRateLimit();
+  const orders = require("../lib/orders");
+  const id = (await (await post("/api/checkout", {
+    items: [{ sku: "RETA-20", quantity: 1 }], email: "ship@lab.co", name: "Dana Lee", phone: "562-555-0199", attest: true, pay_method: "venmo",
+    fulfillment: "delivery", address: { line1: "1 Ocean Blvd", city: "Long Beach", zip: "90802" },
+  })).json()).order_id;
+  const ref = orders.payRef({ id });
+  const stage = (s) => adminPost(`/admin/order/${id}/stage`, `stage=${s}`);
+  const api = async () => (await fetch(`${base}/api/order/${id}`)).json();
+  const lookup = async () => (await (await post("/api/track", { query: ref })).json()).orders[0];
+
+  assert.equal((await stage("ready")).status, 303);
+  assert.equal((await api()).stage, "pending", "can't skip payment");
+  assert.match(await page(`/order/${id}`), /class="order-progress"/);
+
+  await adminPost(`/admin/order/${id}/paid`);
+  let adm = await (await fetch(base + "/admin", { headers: adminAuth })).text();
+  const queue = adm.slice(adm.indexOf('id="fulfill"'), adm.indexOf("All orders"));
+  assert.match(queue, new RegExp(ref), "paid order is in the To fulfill list");
+  assert.match(queue, /Out for delivery/);
+  assert.match(queue, /sms:\+15625550199/, "Text customer link");
+  assert.equal((await lookup()).label, "Paid, preparing your order");
+
+  assert.equal((await stage("ready")).status, 303);
+  assert.deepEqual([(await api()).status, (await api()).stage], ["paid", "ready"]);
+  assert.match(await page(`/order/${id}`), /Your order is out for delivery/);
+  assert.equal((await lookup()).label, "Out for delivery");
+  assert.ok(orders.getOrder(id).ready_at);
+
+  assert.equal((await stage("fulfilled")).status, 303);
+  assert.match(await page(`/order/${id}`), /Delivered\. Thank you!/);
+  assert.equal((await lookup()).label, "Delivered");
+  assert.ok(orders.getOrder(id).fulfilled_at);
+  adm = await (await fetch(base + "/admin", { headers: adminAuth })).text();
+  assert.doesNotMatch(adm.slice(adm.indexOf('id="fulfill"'), adm.indexOf("All orders")), new RegExp(ref), "done orders leave the queue");
+
+  assert.equal((await stage("ready")).status, 303, "undo");
+  assert.equal(orders.getOrder(id).fulfilled_at, null);
+  assert.equal((await stage("bogus")).status, 400);
+  assert.equal(orders.stageLabel({ status: "ready", fulfillment: "pickup" }), "Ready for pickup");
+
+  // A paid-and-delivered order still counts as a past order for FIRST10.
+  await stage("fulfilled");
+  const again = await post("/api/checkout", { items: [{ sku: "KPV-10", quantity: 1 }], email: "ship@lab.co", attest: true, pay_method: "zelle", discount_code: "FIRST10" });
+  assert.equal(again.status, 400);
+});

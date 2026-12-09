@@ -72,12 +72,15 @@ router.post("/api/checkout", express.json({ limit: "32kb" }), express.urlencoded
   }
 });
 
-/** GET /api/order/:id -> { status: 'pending' | 'paid' | 'cancelled', amount, currency, pay_link } */
+/**
+ * GET /api/order/:id -> { status: 'pending' | 'paid' | 'cancelled', stage, amount, currency, pay_link }
+ * status stays coarse (any paid step reads 'paid'); stage is the exact step: pending | paid | ready | fulfilled | cancelled.
+ */
 router.get("/api/order/:id", (req, res) => {
   const o = orders.getOrder(req.params.id);
   if (!o) return res.status(404).json({ error: "not found" });
   const status = o.status === "pending" || o.status === "cancelled" ? o.status : "paid";
-  res.set("Cache-Control", "no-store").json({ status, amount: o.total_cents, currency: o.currency, pay_link: o.pay_link || null });
+  res.set("Cache-Control", "no-store").json({ status, stage: o.status, amount: o.total_cents, currency: o.currency, pay_link: o.pay_link || null });
 });
 
 router._resetRateLimit = () => hits.clear();
