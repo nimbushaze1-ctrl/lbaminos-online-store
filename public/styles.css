@@ -407,3 +407,8 @@ form.inline{display:inline-flex;gap:.3rem;margin:.2rem .2rem 0 0}
 .order-progress li.now::after{background:var(--surface);border-color:var(--ok);border-width:4px}
 .order-progress li.now{color:var(--ink);font-weight:600}
 .admin .ledger .pill,.admin .ledger td.mono a{white-space:nowrap}
+/* COA Coalition verification badge (product page) */
+.coa-verify{margin:1.2rem 0 1rem}
+.coa-verify-label{margin:0 0 .5rem}
+.coa-badge[hidden],.coa-none[hidden]{display:none}
+.coa-none{margin:.3rem 0 0}

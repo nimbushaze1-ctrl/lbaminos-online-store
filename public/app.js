@@ -85,6 +85,9 @@
         image.alt = b.dataset.imgAlt;
       }
       $$("[data-needs-stock]", buy).forEach((x) => (x.disabled = b.dataset.stock !== "1"));
+      let hasBadge = false;
+      $$("[data-coa-sku]").forEach((x) => { const on = x.dataset.coaSku === b.dataset.variant; x.hidden = !on; hasBadge = hasBadge || on; });
+      const noBadge = $("[data-coa-none]"); if (noBadge) noBadge.hidden = hasBadge;
       update();
     }));
     $$("[data-step]", buy).forEach((b) => b.addEventListener("click", () => { qty.value = Math.max(1, Math.min(50, (parseInt(qty.value, 10) || 1) + Number(b.dataset.step))); update(); }));
