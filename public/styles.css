@@ -418,3 +418,8 @@ form.inline{display:inline-flex;gap:.3rem;margin:.2rem .2rem 0 0}
 .coa-verify-label{margin:0 0 .5rem}
 .coa-badge[hidden],.coa-none[hidden]{display:none}
 .coa-none{margin:.3rem 0 0}
+
+/* blog */
+.lede{font-size:1.15rem;color:color-mix(in srgb,var(--ink) 80%,var(--muted));max-width:760px}
+.blog-grid{margin-top:2.5rem}
+.prose .learn-cards{margin-top:1rem}
