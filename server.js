@@ -74,6 +74,13 @@ app.get("/pickup", (req, res) => html(res, views.pickupPage()));
 app.get("/contact", (req, res) => html(res, views.contactPage(String(req.query.topic || ""))));
 app.get("/track", (req, res) => html(res, views.trackPage()));
 app.get("/research", (req, res) => html(res, views.researchPage()));
+app.get(["/blog", "/blog/"], (req, res) => (req.path === "/blog/" ? html(res, views.blogIndex()) : res.redirect(301, "/blog/")));
+app.get("/blog/:slug", (req, res) => {
+  const page = views.blogPost(req.params.slug);
+  if (!page) return html(res, views.notFound(), 404);
+  if (!req.path.endsWith("/")) return res.redirect(301, `/blog/${req.params.slug}/`);
+  return html(res, page);
+});
 app.get("/help", (req, res) => html(res, views.helpPage()));
 app.get("/faq", (req, res) => res.redirect(301, "/help"));
 for (const [p, [title, body, eyebrow]] of Object.entries(views.PAGES)) {
@@ -165,7 +172,7 @@ app.post("/api/contact", jsonBody, (req, res) => {
 // ---------- SEO ----------
 app.get("/robots.txt", (req, res) => res.type("text").send(`User-agent: *\nDisallow: /admin\nDisallow: /order/\nDisallow: /api/\nSitemap: ${config.siteUrl}/sitemap.xml\n`));
 app.get("/sitemap.xml", (req, res) => {
-  const urls = ["/", "/shop", "/lab-box", "/coa", "/pickup", "/research", "/help", "/contact", ...Object.keys(views.PAGES), ...catalog.PRODUCTS.map((p) => `/product/${p.slug}`)];
+  const urls = ["/", "/shop", "/lab-box", "/coa", "/pickup", "/research", "/help", "/contact", ...views.blogPaths, ...Object.keys(views.PAGES), ...catalog.PRODUCTS.map((p) => `/product/${p.slug}`)];
   res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${config.siteUrl}${u}</loc></url>`).join("")}</urlset>`);
 });
 app.get("/healthz", (req, res) => res.json({ ok: true }));
