@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Vial Math Calculator</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand"><span class="mark">RD</span><span>Research Desk <b>Vial Math</b></span></div>
+  </div>
+  <div class="stripe"><i></i><i></i><i></i><i></i><i></i></div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Vial math calculator</h1>
+    <p class="muted">Enter what's in the vial and how much bacteriostatic water you add. You'll get the concentration, the volume to draw for an amount, and the matching mark on a U-100 insulin syringe.</p>
+  </section>
+
+  <div class="card">
+    <h2>Reconstitution math</h2>
+    <div class="grid3">
+      <label>Peptide in vial (mg)<input id="m-mg" type="number" min="0" step="any" value="10" inputmode="decimal"></label>
+      <label>Water added (mL)<input id="m-ml" type="number" min="0" step="any" value="2" inputmode="decimal"></label>
+      <label>Amount to measure (mcg)<input id="m-mcg" type="number" min="0" step="any" value="250" inputmode="decimal"></label>
+    </div>
+    <div id="m-out" class="mathout"></div>
+    <p class="muted small">Quick check: 1 mg = 1,000 mcg, and on a U-100 syringe 100 units = 1 mL, so 1 unit = 0.01 mL.</p>
+  </div>
+
+  <div class="card">
+    <h2>How the math works</h2>
+    <ol class="steps">
+      <li><b>Concentration</b> = mg in the vial ÷ mL of water. 10 mg in 2 mL is 5 mg/mL, which is 5,000 mcg per mL.</li>
+      <li><b>Volume</b> = amount you want ÷ concentration. 250 mcg ÷ 5,000 mcg/mL = 0.05 mL.</li>
+      <li><b>Syringe units</b> = volume × 100. 0.05 mL is 5 units on a U-100 syringe.</li>
+    </ol>
+  </div>
+
+  <footer class="foot muted small">Arithmetic only: this converts between mg, mcg, mL and syringe units. It is not a dose recommendation and nothing here is medical advice. For laboratory research use only. Not for human consumption. From the Reconstitution and Vial Math course at The Research Desk.</footer>
+</main>
+<script src="/vial-math.js"></script>
+</body>
+</html>
