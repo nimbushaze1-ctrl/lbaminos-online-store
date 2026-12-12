@@ -46,8 +46,8 @@ test("checkout prices server-side, ignores client totals, and records the paymen
   assert.equal(r.status, 200, JSON.stringify(d));
   assert.equal(d.url, `/order/${d.order_id}`);
   const st = await (await fetch(`${base}/api/order/${d.order_id}`)).json();
-  // SS-31 $40 x3 with BOGO 50% (beats 5% bulk); KPV $50; pickup free
-  assert.equal(st.amount, 4000 * 2 + 2000 + 5000);
+  // SS-31 $40 x3 with multi-vial savings (full, -10%, -20%); KPV $50; pickup free
+  assert.equal(st.amount, 4000 + 3600 + 3200 + 5000);
   assert.equal(st.status, "pending");
   assert.equal(st.pay_link, null);
   const o = require("../lib/orders").getOrder(d.order_id);
@@ -62,7 +62,7 @@ test("new order sends a phone alert with the details", async () => {
   const p = pushes.find((x) => x.body.message.includes(require("../lib/orders").payRef(order)));
   assert.ok(p, "alert sent");
   assert.equal(p.body.topic, "lb-test-topic");
-  assert.equal(p.body.title, "New order! $150.00 · Zelle");
+  assert.equal(p.body.title, "New order! $158.00 · Zelle");
   assert.match(p.body.message, /SS-31[^\n]*× 3/);
   assert.match(p.body.message, /buyer@example\.com/);
   assert.match(p.body.message, /Local pickup/);
@@ -88,7 +88,7 @@ test("order page shows per-method instructions with the memo code", async () => 
   assert.match(h, /pay@example\.com/);
   assert.match(h, /Name shown: LB Aminos/);
   assert.match(h, new RegExp(payRef(order)));
-  assert.match(h, /\$150\.00/);
+  assert.match(h, /\$158\.00/);
   const mk = async (pay_method) => (await (await post("/api/checkout", { items: [{ sku: "KPV-10", quantity: 1 }], email: "m@b.co", attest: true, pay_method })).json()).order_id;
   assert.match(await page(`/order/${await mk("cashapp")}`), /\$lbaminos[\s\S]*cash\.app\/%24lbaminos\/50\.00/);
   assert.match(await page(`/order/${await mk("venmo")}`), /@lb-aminos[\s\S]*venmo\.com\/u\/lb-aminos/);
@@ -151,13 +151,25 @@ test("Lab Box: 4 picks at 20% off, free delivery, renewal after payment", async 
   assert.equal(orders.createBoxRenewal(boxId).id, renewal.id, "only one open invoice at a time");
 });
 
-test("BOGO 50%: second unit half off, picks the cheaper of BOGO vs bulk", () => {
-  const { linePrice, bySku } = require("../lib/catalog");
-  const kpv = bySku.get("KPV-10").variant;
+test("multi-vial savings: 2nd vial 10% off, 3rd 20%, 4th and up capped at 30%", () => {
+  const { linePrice, bySku, MULTI } = require("../lib/catalog");
+  const kpv = bySku.get("KPV-10").variant; // $50
   assert.equal(linePrice(kpv, 1).totalCents, 5000);
-  assert.equal(linePrice(kpv, 2).totalCents, 5000 + 2500);
-  assert.equal(linePrice(kpv, 3).totalCents, 5000 * 2 + 2500);
-  assert.equal(linePrice(kpv, 2).label, "BOGO 50%");
+  assert.equal(linePrice(kpv, 1).label, null);
+  assert.equal(linePrice(kpv, 2).totalCents, 5000 + 4500);
+  assert.equal(linePrice(kpv, 3).totalCents, 5000 + 4500 + 4000);
+  assert.equal(linePrice(kpv, 4).totalCents, 5000 + 4500 + 4000 + 3500);
+  assert.equal(linePrice(kpv, 6).totalCents, 5000 + 4500 + 4000 + 3500 * 3, "cap holds past the 4th vial");
+  assert.equal(linePrice(kpv, 3).savedCents, 1500);
+  assert.equal(linePrice(kpv, 3).label, "Saved $15.00");
+  assert.equal(MULTI.capPct, 30);
+  assert.equal(MULTI.summary, "2nd vial 10% off, 3rd 20% off, 4th and up 30% off");
+});
+
+test("cart quote reports total multi-vial savings", () => {
+  const { priceCart } = require("../lib/orders");
+  const q = priceCart([{ sku: "KPV-10", quantity: 2 }, { sku: "SELANK-10", quantity: 1 }], { fulfillment: "pickup" });
+  assert.equal(q.multiSavings, 500);
 });
 
 test("Lab Box includes free bacteriostatic water line", async () => {

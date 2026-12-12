@@ -43,33 +43,28 @@
   if (buy) {
     const qty = $("input[name=quantity]", buy);
     let unit = Number(buy.dataset.unit), mg = Number(buy.dataset.mg) || 0;
-    let tiers = [{ min: 10, pct: 15 }, { min: 5, pct: 10 }, { min: 3, pct: 5 }, { min: 1, pct: 0 }];
-    let sale = { bogo: false, pct: 50 };
-    fetch("/api/catalog").then((r) => r.json()).then((d) => { tiers = d.tiers; sale = d.sale || sale; update(); }).catch(() => {});
+    let steps = [0, 10, 20, 30];
+    fetch("/api/catalog").then((r) => r.json()).then((d) => { if (d.multi) steps = d.multi.steps; update(); }).catch(() => {});
     // Mirrors lib/catalog.js linePrice (display only; the server re-prices at checkout).
     const linePrice = (price, q) => {
-      const t = tiers.find((x) => q >= x.min);
-      const tierTotal = Math.round((price * (100 - t.pct)) / 100) * q;
-      if (sale.bogo && q >= 2) {
-        const half = Math.round((price * (100 - sale.pct)) / 100);
-        const bogo = price * (q - Math.floor(q / 2)) + half * Math.floor(q / 2);
-        if (bogo < tierTotal) return { total: bogo, label: "BOGO 50%" };
-      }
-      return { total: tierTotal, label: t.pct ? `−${t.pct}% bulk` : "List price" };
+      let total = 0;
+      for (let n = 1; n <= q; n++) total += Math.round((price * (100 - steps[Math.min(n, steps.length) - 1])) / 100);
+      const saved = price * q - total;
+      return { total, saved, label: saved ? `Save ${money(saved)}` : "Full price" };
     };
     const update = () => {
       const q = Math.max(1, Math.min(50, parseInt(qty.value, 10) || 1));
       const lp = linePrice(unit, q);
       const u = Math.round(lp.total / q);
-      $("[data-price]").textContent = q > 1 ? `${money(lp.total)} (${money(u)}/vial)` : money(u);
-      $("[data-permg]").textContent = mg ? `${money(u / mg)}/mg` : "";
+      $("[data-price]").textContent = money(lp.total);
+      $("[data-permg]").textContent = [q > 1 ? `${money(u)}/vial, you save ${money(lp.saved)}` : "", mg ? `${money(u / mg)}/mg` : ""].filter(Boolean).join(" · ");
       const tiersDesc = $$("[data-tier]").map((el) => Number(el.dataset.tier)).sort((a, b) => b - a);
       const active = tiersDesc.find((m) => q >= m);
       $$("[data-tier]").forEach((el) => {
         const m = Number(el.dataset.tier);
         el.classList.toggle("on", m === active);
         const x = linePrice(unit, m);
-        const tu = $("[data-tier-unit]", el); if (tu) tu.textContent = `${money(Math.round(x.total / m))}/vial`;
+        const tu = $("[data-tier-unit]", el); if (tu) tu.textContent = `${money(x.total)} total`;
         const tl = $("[data-tier-label]", el); if (tl) tl.textContent = x.label;
       });
     };
@@ -175,8 +170,8 @@
       if (!r.ok) { msg.textContent = d.error; if (f.discount_code) { /* show totals without the code */ } return; }
       msg.textContent = explicit && d.discountCode ? `${d.discountLabel} applied.` : "";
       lastQuote = d; updateSms(d);
-      for (const i of d.items) { const el = $(`[data-line="${i.sku}"]`); if (el) el.innerHTML = `${money(i.totalCents)}${i.label ? `<br><span class="pill">${esc(i.label)}</span>` : ""}`; }
-      tot.innerHTML = `<dt>Subtotal</dt><dd>${money(d.subtotal)}</dd>${d.discount ? `<dt>${esc(d.discountLabel)}</dt><dd>−${money(d.discount)}</dd>` : ""}<dt>${f.fulfillment === "ship" ? "Shipping" : f.fulfillment === "delivery" ? "Delivery" : "Pickup"}</dt><dd>${d.shipping ? money(d.shipping) : "Free"}</dd><dt class="t">Total</dt><dd class="t">${money(d.total)}</dd>`;
+      for (const i of d.items) { const el = $(`[data-line="${i.sku}"]`); if (el) el.innerHTML = `${i.totalCents < i.listUnitCents * i.qty ? `<s class="muted">${money(i.listUnitCents * i.qty)}</s> ` : ""}${money(i.totalCents)}${i.label ? `<br><span class="pill pill-ok">${esc(i.label)}</span>` : ""}`; }
+      tot.innerHTML = `${d.multiSavings ? `<dt>Items at full price</dt><dd>${money(d.subtotal + d.multiSavings)}</dd><dt>Multi-vial savings</dt><dd class="save">−${money(d.multiSavings)}</dd>` : ""}<dt>Subtotal</dt><dd>${money(d.subtotal)}</dd>${d.discount ? `<dt>${esc(d.discountLabel)}</dt><dd>−${money(d.discount)}</dd>` : ""}<dt>${f.fulfillment === "ship" ? "Shipping" : f.fulfillment === "delivery" ? "Delivery" : "Pickup"}</dt><dd>${d.shipping ? money(d.shipping) : "Free"}</dd><dt class="t">Total</dt><dd class="t">${money(d.total)}</dd>`;
     }
 
     form.addEventListener("submit", async (e) => {

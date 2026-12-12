@@ -93,10 +93,9 @@ app.get("/api/catalog", (req, res) => {
   res.json({
     pricesConfirmed: catalog.PRICES_CONFIRMED,
     checkoutEnabled: config.checkoutEnabled,
-    tiers: catalog.QTY_TIERS,
+    multi: catalog.MULTI,
     box: catalog.BOX,
     boxBundle: catalog.BOX_BUNDLE,
-    sale: catalog.SALE,
     fulfillment: config.fulfillment,
     products: catalog.PRODUCTS.map((p) => ({ slug: p.slug, name: p.name, img: p.img, color: p.color, variants: p.variants })),
   });
