@@ -199,7 +199,7 @@ table{border-collapse:collapse;width:100%}
 .buy{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
 .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
 .qty button{background:none;border:0;width:38px;height:42px;font-size:1.1rem;cursor:pointer;color:var(--ink)}
-.qty input{width:44px;border:0;text-align:center;font:600 1rem var(--f-mono);background:transparent;color:var(--ink);-moz-appearance:textfield}
+.qty input{width:calc(3ch + 12px);min-width:44px;padding:0 6px;border:0;text-align:center;font:600 1rem var(--f-mono);background:transparent;color:var(--ink);-moz-appearance:textfield}
 .qty input::-webkit-inner-spin-button{-webkit-appearance:none}
 .secured{display:flex;gap:.5rem;align-items:center;color:var(--muted);margin-top:1rem}.secured svg{width:18px;flex:none}
 .mini-trust{list-style:none;padding:0;margin:1.2rem 0;display:grid;gap:.5rem}.mini-trust li{display:flex;gap:.5rem;align-items:center}.mini-trust svg{width:18px}
