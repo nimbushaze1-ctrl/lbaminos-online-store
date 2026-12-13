@@ -337,4 +337,33 @@
     const q = inp.value.toLowerCase();
     $$(`${inp.dataset.filter} tr`).forEach((tr) => (tr.hidden = q && !tr.textContent.toLowerCase().includes(q)));
   }));
+
+  // ---- COA Coalition badge fix-up ----
+  // The badge renders in a shadow root where the full-width "View COA" button is content-box,
+  // so on phones its padding pushes it past the card. Add a small sheet to each badge once it renders.
+  const coaHosts = $$("[data-coa]");
+  if (coaHosts.length) {
+    const COA_FIX = ".cta,.badge{box-sizing:border-box;max-width:100%}.body{min-width:0;flex:1 1 0}.r1,.r2{flex-wrap:wrap}.pill{white-space:normal}";
+    let sheet = null;
+    try { sheet = new CSSStyleSheet(); sheet.replaceSync(COA_FIX); } catch { sheet = null; }
+    const patch = (host) => {
+      const root = host.shadowRoot;
+      if (!root) return false;
+      if (sheet) {
+        if (!root.adoptedStyleSheets.includes(sheet)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+        return true;
+      }
+      if (!root.querySelector(".coa,.badge")) return false;
+      if (!root.querySelector("style[data-lb-fix]")) {
+        const st = document.createElement("style");
+        st.dataset.lbFix = "";
+        st.textContent = COA_FIX;
+        root.appendChild(st);
+      }
+      return true;
+    };
+    let tries = 0;
+    const tick = () => { if (!coaHosts.map(patch).every(Boolean) && ++tries < 60) setTimeout(tick, 250); };
+    tick();
+  }
 })();
