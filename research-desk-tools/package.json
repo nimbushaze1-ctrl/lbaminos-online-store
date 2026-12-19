@@ -1,0 +1,9 @@
+{
+  "name": "research-desk-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Research Desk member tools: price checker, order builder, vial math (access-code gated)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node --test test/*.test.js" },
+  "engines": { "node": ">=22.13" }
+}
