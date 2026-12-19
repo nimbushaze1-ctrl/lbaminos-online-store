@@ -32,6 +32,16 @@ Node 22 + Express, SQLite (built into Node), server-rendered pages. One dependen
   - /admin shows which channels are on and has a **Send test alert** button.
 - **Cancel** releases an unpaid order. New orders also appear in the logs as `[orders] NEW ...`.
 
+## Card or crypto (Railbed)
+
+Optional instant checkout, off until both keys are set. When on, "Card or crypto (instant)" is the first pay option; Zelle, Cash App, Venmo and the Stripe link stay.
+
+- Railway variables: `RAILBED_SECRET_KEY` (server API key), `RAILBED_WEBHOOK_SECRET` (the endpoint's `whsec_` value), `RAILBED_MODE` = `test` (default) or `live`, matching the key.
+- Railbed webhook endpoint: `https://lbaminos.com/api/railbed/webhook`, event `payment.paid`.
+- The order page's "Pay now" goes to `/order/:id/pay`, which creates or reuses a hosted session (reference = order id, Idempotency-Key = order id + attempt).
+- An order is marked paid only from a signed `payment.paid` event, after `GET /v1/payments/:id` shows `paid` with matching mode, order, amount and currency. Duplicates are ignored; an extra or late payment on a paid or cancelled order sends an alert to refund instead of fulfilling again. Code: `lib/railbed.js`; tests: `test/railbed.test.js`.
+- To turn it off, delete `RAILBED_SECRET_KEY`. Existing Railbed orders still get marked paid only while both variables are set, so keep them until open orders finish.
+
 ## Deploy to Railway
 1. New project → deploy this folder (GitHub repo or `railway up`).
 2. Add a **Volume** mounted at `/data`, and set `DATA_DIR=/data` (otherwise orders are lost on redeploy).
