@@ -32,6 +32,11 @@
   a.link span{display:block;color:var(--muted);font-size:.88rem;margin-top:.15rem}
   a.link.primary{background:var(--ink);color:#faf9f7;border-color:var(--ink)}
   a.link.primary span{color:#cfccc6}
+  .inapp{display:none;background:#151515;color:#faf9f7;border-radius:10px;padding:1rem 1.1rem;margin:0 0 1.4rem;text-align:left;position:relative}
+  .inapp b{display:block;font-family:"Montserrat",sans-serif;font-size:1.02rem;margin-bottom:.25rem}
+  .inapp span{color:#cfccc6;font-size:.9rem}
+  .inapp .dots{font-size:1.3rem;letter-spacing:.15em}
+  .inapp .arrow{position:absolute;top:-26px;right:6px;font-size:1.6rem;line-height:1}
   .foot{margin-top:2rem;color:var(--muted);font-size:.8rem}
   .foot p{margin:.4rem 0}
 </style>
@@ -42,6 +47,11 @@
   <img class="logo" src="/img/lb-aminos.svg" alt="LB Aminos" width="150" height="73">
   <h1>LB Aminos</h1>
   <p class="tag">Long Beach's local hub for research peptides.<br>Local pickup, local delivery, US shipping.</p>
+  <div class="inapp" id="inapp" role="alert">
+    <div class="arrow" aria-hidden="true">&#8599;</div>
+    <b>Tap <span class="dots">&bull;&bull;&bull;</span> up top, then &ldquo;Open in browser&rdquo;</b>
+    <span>Links like the WhatsApp community and text-to-order don&rsquo;t work inside TikTok. Opening in your browser fixes everything.</span>
+  </div>
   <nav class="links" aria-label="LB Aminos links">
     <a class="link primary" href="/"><b>Place an order</b><span>Catalog and prices · FIRST10 for 10% off your first order</span></a>
     <a class="link" href="https://chat.whatsapp.com/CirAAcMYIWrGdKELoiVv4g" target="_blank" rel="noopener"><b>Join the community</b><span>Our WhatsApp group · restock alerts, new arrivals, local drops</span></a>
@@ -55,5 +65,11 @@
     <p>© LB Aminos · Long Beach, CA</p>
   </div>
 </main>
+<script>
+(function(){var ua=navigator.userAgent||"";
+if(/musical_ly|tiktok|bytedance|instagram|fbav|fban|snapchat/i.test(ua)){
+  document.getElementById("inapp").style.display="block";
+}})();
+</script>
 </body>
 </html>
