@@ -67,7 +67,10 @@
 </main>
 <script>
 (function(){var ua=navigator.userAgent||"";
-if(/musical_ly|tiktok|bytedance|instagram|fbav|fban|snapchat/i.test(ua)){
+var inApp=/musical_ly|tiktok|bytedance|instagram|fbav|fban|snapchat/i.test(ua);
+var mobile=/iphone|ipad|android/i.test(ua);
+var realBrowser=/safari\/|crios|fxios|edgios|chrome\//i.test(ua);
+if(inApp||(mobile&&!realBrowser)){
   document.getElementById("inapp").style.display="block";
 }})();
 </script>
