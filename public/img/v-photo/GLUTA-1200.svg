@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">
+<rect width="600" height="900" fill="#f4f1ec"/>
+<rect x="215" y="120" width="170" height="70" rx="10" fill="#c9c9c9"/>
+<rect x="235" y="190" width="130" height="40" fill="#e8e8e8"/>
+<path d="M200 230 h200 v520 a30 30 0 0 1 -30 30 h-140 a30 30 0 0 1 -30 -30 z" fill="#ffffff" stroke="#d8d2c8" stroke-width="3"/>
+<rect x="200" y="360" width="200" height="300" fill="#ffffff"/>
+<rect x="200" y="360" width="10" height="300" fill="#DB2777"/>
+<text x="300" y="430" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#151515">LB&#10038;</text>
+<text x="300" y="462" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" letter-spacing="4" fill="#555">AMINOS</text>
+<text x="300" y="535" text-anchor="middle" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#151515">GLUTATHIONE</text>
+<rect x="245" y="560" width="110" height="38" rx="6" fill="none" stroke="#DB2777" stroke-width="2"/>
+<text x="300" y="586" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" fill="#DB2777">1200 MG</text>
+<text x="300" y="635" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" letter-spacing="2" fill="#777">RESEARCH USE ONLY</text>
+</svg>
