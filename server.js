@@ -45,24 +45,6 @@ app.post("/api/inbound/payment-email", express.raw({ type: () => true, limit: "5
   }
 });
 
-// Railbed webhook (card or crypto checkout). Raw body is required for the signature check.
-const railbed = require("./lib/railbed");
-app.post("/api/railbed/webhook", express.raw({ type: () => true, limit: "1mb" }), async (req, res) => {
-  if (!railbed.enabled()) return res.status(503).json({ error: "railbed not configured" });
-  const raw = Buffer.isBuffer(req.body) ? req.body.toString("utf8") : "";
-  if (!railbed.verifySignature(raw, req.get("railbed-signature"), railbed.cfg().webhookSecret)) return res.status(400).json({ error: "invalid signature" });
-  let event;
-  try { event = JSON.parse(raw); } catch { return res.status(400).json({ error: "bad json" }); }
-  try {
-    const result = await railbed.handleEvent(event, { orders, alert: orders.queueAlert });
-    console.log(`[railbed] ${event.type} ${event.id} -> ${result}`);
-    res.json({ ok: true, result });
-  } catch (e) {
-    console.error("[railbed] webhook failed", event.id, e.message);
-    res.status(500).json({ error: "try again" });
-  }
-});
-
 // Checkout (manual payment: card via Stripe link, Zelle, Cash App, Venmo).
 app.use(require("./routes/checkout"));
 
@@ -75,6 +57,8 @@ const html = (res, s, code = 200) => res.status(code).type("html").send(s);
 app.get("/", (req, res) => html(res, views.home()));
 app.get("/shop", (req, res) => html(res, views.shop(String(req.query.cat || ""))));
 app.get("/product/:slug", (req, res) => {
+  const RENAMED = { "bundle-pack": "lab-essentials-kit", "glow-stack": "radiance-stack" };
+  if (RENAMED[req.params.slug]) return res.redirect(301, `/product/${RENAMED[req.params.slug]}`);
   const p = catalog.bySlug.get(req.params.slug);
   if (!p) return html(res, views.notFound(), 404);
   try { popularity.record(req, p.slug); } catch (e) { console.error("view count failed", e.message); }
@@ -86,19 +70,6 @@ app.get("/order/:id", (req, res) => {
   const o = orders.getOrder(req.params.id);
   res.set("Cache-Control", "no-store");
   return o ? html(res, views.orderPage(o)) : html(res, views.notFound(), 404);
-});
-// "Pay now" on the order page: start (or reuse) a Railbed checkout for this order and send the buyer there.
-app.get("/order/:id/pay", async (req, res) => {
-  const o = orders.getOrder(req.params.id);
-  if (!o) return html(res, views.notFound(), 404);
-  res.set("Cache-Control", "no-store");
-  if (o.status !== "pending" || o.pay_method !== "railbed" || !railbed.enabled()) return res.redirect(303, `/order/${o.id}`);
-  try {
-    res.redirect(303, await railbed.checkoutUrl(o, { siteUrl: config.siteUrl, payRef: orders.payRef }));
-  } catch (e) {
-    console.error("[railbed] checkout start failed", o.id, e.message);
-    res.status(502).send(`We couldn't open the payment page just now. Please try again in a minute, or text us at ${config.brand.phone}.`);
-  }
 });
 app.get("/coa", (req, res) => html(res, views.coaPage()));
 app.get("/pickup", (req, res) => html(res, views.pickupPage()));
@@ -124,9 +95,10 @@ app.get("/api/catalog", (req, res) => {
   res.json({
     pricesConfirmed: catalog.PRICES_CONFIRMED,
     checkoutEnabled: config.checkoutEnabled,
-    multi: catalog.MULTI,
+    tiers: catalog.QTY_TIERS,
     box: catalog.BOX,
     boxBundle: catalog.BOX_BUNDLE,
+    sale: catalog.SALE,
     fulfillment: config.fulfillment,
     products: catalog.PRODUCTS.map((p) => ({ slug: p.slug, name: p.name, img: p.img, color: p.color, variants: p.variants })),
   });
@@ -363,7 +335,7 @@ if (require.main === module) {
   app.listen(port, () => {
     const P = config.payments.methods;
     console.log(`LB Aminos store on :${port} · ${config.siteUrl}`);
-    console.log(`[payments] railbed=${railbed.enabled() ? (railbed.cfg().live ? "live" : "test") : "off"} · ordering=${config.checkoutEnabled} zelle=${P.zelle.handle || "unset"} cashapp=${P.cashapp.handle || "unset"} venmo=${P.venmo.handle || "unset"}`);
+    console.log(`[payments] manual · ordering=${config.checkoutEnabled} zelle=${P.zelle.handle || "unset"} cashapp=${P.cashapp.handle || "unset"} venmo=${P.venmo.handle || "unset"}`);
     if (!catalog.PRICES_CONFIRMED) console.warn("[catalog] Prices are PLACEHOLDERS.");
   });
 }
