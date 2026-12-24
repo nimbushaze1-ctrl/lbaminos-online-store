@@ -419,3 +419,66 @@ form.inline{display:inline-flex;gap:.3rem;margin:.2rem .2rem 0 0}
 .prose .learn-cards{margin-top:1rem}
 
 .totals dd.save{color:var(--ok);font-weight:600}
+
+/* Homepage kit-first merchandising (the original coastal-lineup assets are retained). */
+.hero-kits{padding:clamp(1.3rem,3.2vw,3rem) 0 clamp(1.8rem,4vw,3.5rem)}
+.starter-intro{display:flex;gap:2.5rem;align-items:flex-end;justify-content:space-between;margin-bottom:1.45rem}
+.hero-kits .hero-copy{padding:0;flex:1;max-width:850px}
+.hero-kits h1{font-size:clamp(2.45rem,5vw,4.25rem);letter-spacing:-.065em;margin:.15rem 0 .85rem;line-height:1.02}
+.hero-kits .lede{max-width:66ch;margin-bottom:.75rem}
+.hero-kits .ctas{margin-top:1.05rem}
+.starter-intro-note{width:238px;flex:none;border-left:1px solid var(--line);padding:.25rem 0 .25rem 1.2rem}
+.starter-intro-note .eyebrow{margin-bottom:.4rem}
+.starter-intro-note p{font-size:.9rem;line-height:1.5;margin:0 0 .75rem}
+.starter-intro-note .mono{font-size:.65rem;letter-spacing:.025em;color:var(--muted)}
+.starter-spotlight-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;scroll-margin-top:90px}
+.starter-spotlight{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 5px 25px rgba(34,29,24,.035);min-width:0}
+.starter-spotlight-photo{display:block;background:#e8dfd3;min-width:0;overflow:hidden}
+.starter-spotlight-photo img{width:100%;height:100%;min-height:245px;object-fit:cover;aspect-ratio:1}
+.starter-spotlight-content{padding:clamp(.9rem,2vw,1.4rem);display:flex;flex-direction:column;justify-content:center;min-width:0}
+.starter-eyebrow{font:700 .62rem/1.4 var(--f-display);letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.starter-spotlight h2{font-size:clamp(1.12rem,2vw,1.65rem);line-height:1.12;letter-spacing:-.04em;margin:.55rem 0 .6rem}
+.starter-spotlight h2 a{text-decoration:none}
+.starter-subtitle{font-size:.86rem;color:var(--muted);line-height:1.5;margin:0 0 1.15rem}
+.starter-spotlight-footer{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-top:auto}
+.starter-price{font:800 1.55rem/1 var(--f-display);letter-spacing:-.04em;margin-right:auto}
+.starter-spotlight-footer .btn{font-size:.75rem;padding:.7rem .8rem}
+.starter-spotlight:focus-within,.starter-spotlight:hover{box-shadow:var(--shadow)}
+.popular-home,.stack-home{padding-block:clamp(2.4rem,5vw,4.4rem)}
+.popular-home .section-head,.stack-home .section-head{margin-bottom:1.4rem}
+.popular-home .section-head h2,.stack-home .section-head h2{font-size:clamp(1.85rem,4vw,2.8rem);letter-spacing:-.055em}
+.stack-showcase-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#research-stacks,#popular-compounds{scroll-margin-top:90px}
+@media(max-width:1080px){
+  .starter-spotlight{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+  .starter-spotlight-content{padding:.95rem}
+  .starter-spotlight-photo img{min-height:230px}
+  .starter-spotlight-footer .btn{padding:.6rem .65rem}
+}
+@media(max-width:840px){
+  .starter-intro-note{display:none}
+  .starter-spotlight-grid{grid-template-columns:1fr}
+  .starter-spotlight{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+  .starter-spotlight-photo img{min-height:225px}
+  .stack-showcase-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:680px){
+  .hero-kits{padding-top:1.4rem}
+  .hero-kits h1{font-size:clamp(2.35rem,10vw,3.7rem)}
+  .hero-kits .lede{font-size:.92rem;line-height:1.55}
+  .starter-spotlight-grid{gap:.8rem}
+  .starter-spotlight-photo img{min-height:195px}
+  .starter-spotlight-content{padding:.85rem}
+  .starter-spotlight h2{font-size:1.17rem;margin:.35rem 0 .45rem}
+  .starter-subtitle{font-size:.72rem;line-height:1.43;margin-bottom:.8rem}
+  .starter-eyebrow{font-size:.53rem}
+  .starter-price{font-size:1.35rem}
+  .starter-spotlight-footer .btn{font-size:.72rem;padding:.55rem .65rem}
+  .stack-showcase-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:375px){
+  .starter-spotlight{grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr)}
+  .starter-spotlight-content{padding:.75rem}
+  .starter-spotlight-footer .btn{padding:.48rem .6rem}
+  .starter-spotlight-footer .starter-details{display:none}
+}
