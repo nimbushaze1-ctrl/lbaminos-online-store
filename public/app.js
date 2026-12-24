@@ -43,6 +43,7 @@
   if (buy) {
     const qty = $("input[name=quantity]", buy);
     let unit = Number(buy.dataset.unit), mg = Number(buy.dataset.mg) || 0;
+    const unitType = buy.dataset.unitType || "vial";
     let steps = [0, 10, 20, 30];
     fetch("/api/catalog").then((r) => r.json()).then((d) => { if (d.multi) steps = d.multi.steps; update(); }).catch(() => {});
     // Mirrors lib/catalog.js linePrice (display only; the server re-prices at checkout).
@@ -57,7 +58,7 @@
       const lp = linePrice(unit, q);
       const u = Math.round(lp.total / q);
       $("[data-price]").textContent = money(lp.total);
-      $("[data-permg]").textContent = [q > 1 ? `${money(u)}/vial, you save ${money(lp.saved)}` : "", mg ? `${money(u / mg)}/mg` : ""].filter(Boolean).join(" · ");
+      $("[data-permg]").textContent = [q > 1 ? `${money(u)}/${unitType}, you save ${money(lp.saved)}` : "", mg ? `${money(u / mg)}/mg` : ""].filter(Boolean).join(" · ");
       const tiersDesc = $$("[data-tier]").map((el) => Number(el.dataset.tier)).sort((a, b) => b - a);
       const active = tiersDesc.find((m) => q >= m);
       $$("[data-tier]").forEach((el) => {
