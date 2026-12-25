@@ -75,6 +75,16 @@
       buy.dataset.sku = b.dataset.variant;
       buy.querySelector("input[name=sku]").value = b.dataset.variant;
       const lbl = $("[data-size-label]"); if (lbl) lbl.textContent = b.dataset.size;
+      const photoNote = $("[data-pdp-photo-note]");
+      if (photoNote) photoNote.textContent = b.dataset.size === "10 mg kit"
+        ? "10 mg kit pictured; select your preferred size."
+        : `10 mg kit pictured; your order includes the selected ${b.dataset.size}.`;
+      const textOrder = $("[data-sms-product]");
+      if (textOrder) {
+        const smsBase = textOrder.getAttribute("href").split("?")[0];
+        textOrder.href = smsBase + "?&body=" + encodeURIComponent(
+          `Hi LB Aminos, I'd like to order ${textOrder.dataset.smsProduct} ${b.dataset.size}. Pickup or delivery:`);
+      }
       const image = $("[data-pdp-img]");
       if (image && b.dataset.img) {
         image.src = b.dataset.img;
