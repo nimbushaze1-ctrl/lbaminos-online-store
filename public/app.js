@@ -163,7 +163,7 @@
 
     const fd = () => Object.fromEntries(new FormData(form));
     function toggleAddr() { const f = fd().fulfillment; $("[data-addr]").hidden = f === "pickup"; }
-    form.addEventListener("change", (e) => { toggleAddr(); if (e.target.name === "fulfillment") quote(); else updateSms(lastQuote); });
+    form.addEventListener("change", (e) => { toggleAddr(); if (["fulfillment", "email", "phone"].includes(e.target.name)) quote(); else updateSms(lastQuote); });
     $("[data-apply]").addEventListener("click", () => quote(true));
     toggleAddr();
 
@@ -182,7 +182,7 @@
       msg.textContent = explicit && d.discountCode ? `${d.discountLabel} applied.` : "";
       lastQuote = d; updateSms(d);
       for (const i of d.items) { const el = $(`[data-line="${i.sku}"]`); if (el) el.innerHTML = `${i.totalCents < i.listUnitCents * i.qty ? `<s class="muted">${money(i.listUnitCents * i.qty)}</s> ` : ""}${money(i.totalCents)}${i.label ? `<br><span class="pill pill-ok">${esc(i.label)}</span>` : ""}`; }
-      tot.innerHTML = `${d.multiSavings ? `<dt>Items at full price</dt><dd>${money(d.subtotal + d.multiSavings)}</dd><dt>${esc(d.dealLabel || "Savings")}</dt><dd class="save">−${money(d.multiSavings)}</dd>` : ""}<dt>Subtotal</dt><dd>${money(d.subtotal)}</dd>${d.discount ? `<dt>${esc(d.discountLabel)}</dt><dd>−${money(d.discount)}</dd>` : ""}<dt>${f.fulfillment === "ship" ? "Shipping" : f.fulfillment === "delivery" ? "Delivery" : "Pickup"}</dt><dd>${d.shipping ? money(d.shipping) : "Free"}</dd><dt class="t">Total</dt><dd class="t">${money(d.total)}</dd>`;
+      tot.innerHTML = `${d.multiSavings ? `<dt>Items at full price</dt><dd>${money(d.subtotal + d.multiSavings)}</dd><dt>${esc(d.dealLabel || "Savings")}</dt><dd class="save">−${money(d.multiSavings)}</dd>` : ""}<dt>Subtotal</dt><dd>${money(d.subtotal)}</dd>${d.discount ? `<dt>${esc(d.discountLabel)}</dt><dd>−${money(d.discount)}</dd>` : ""}${d.credit ? `<dt>Your referral credit</dt><dd class="save">−${money(d.credit)}</dd>` : ""}<dt>${f.fulfillment === "ship" ? "Shipping" : f.fulfillment === "delivery" ? "Delivery" : "Pickup"}</dt><dd>${d.shipping ? money(d.shipping) : "Free"}</dd><dt class="t">Total</dt><dd class="t">${money(d.total)}</dd>`;
     }
 
     form.addEventListener("submit", async (e) => {
