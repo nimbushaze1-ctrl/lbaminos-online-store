@@ -56,6 +56,7 @@ router.post("/api/checkout", express.json({ limit: "32kb" }), express.urlencoded
     }
 
     const isBox = Array.isArray(b.box);
+    if (isBox && !config.labBoxEnabled) return fail(400, "The Lab Box isn't available right now. Add vials to your cart instead.");
     if (isBox && b.box_terms !== true) return fail(400, "Please confirm the Lab Box terms: 3 monthly shipments, invoiced monthly.");
     const priced = isBox ? orders.priceBox(b.box, { fulfillment }) : orders.priceCart(lines, { fulfillment, discountCode: b.discount_code, email, phone: b.phone });
     if (priced.total < config.minOrderCents) return fail(400, "Order total is too small.");

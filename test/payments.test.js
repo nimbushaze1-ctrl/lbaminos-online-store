@@ -127,7 +127,23 @@ test("no card input fields, and no PeptidePay left anywhere", async () => {
   assert.doesNotMatch(js, /peptide-?pay|sk_live|whsec/i);
 });
 
+test("Lab Box is hidden unless SHOW_LAB_BOX=true", async () => {
+  delete process.env.SHOW_LAB_BOX;
+  require("../routes/checkout")._resetRateLimit();
+  for (const p of ["/", "/shop", "/links/"]) assert.doesNotMatch(await page(p), /lab-box|Lab Box/i, p);
+  const r = await fetch(`${base}/lab-box`, { redirect: "manual" });
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get("location"), "/shop");
+  assert.doesNotMatch(await page("/sitemap.xml"), /lab-box/);
+  const res = await post("/api/checkout", { email: "box@lab.co", fulfillment: "pickup", attest: true, box_terms: true, pay_method: "venmo", box: ["RETA-20", "KLOW-80", "SELANK-10", "SELANK-10"] });
+  assert.equal(res.status, 400, "new Lab Box orders refused while hidden");
+  process.env.SHOW_LAB_BOX = "true";
+  assert.match(await page("/"), /href="\/lab-box"/);
+  assert.equal((await fetch(`${base}/lab-box`, { redirect: "manual" })).status, 200);
+});
+
 test("Lab Box: 4 picks at 20% off, free delivery, renewal after payment", async () => {
+  process.env.SHOW_LAB_BOX = "true";
   require("../routes/checkout")._resetRateLimit();
   const box = ["RETA-20", "KLOW-80", "SELANK-10", "SELANK-10"];
   const ship = { email: "box@lab.co", fulfillment: "ship", attest: true, box_terms: true, pay_method: "venmo", address: { line1: "1 A", city: "LB", zip: "90802" } };
@@ -173,6 +189,7 @@ test("cart quote reports total multi-vial savings", () => {
 });
 
 test("Lab Box includes free bacteriostatic water line", async () => {
+  process.env.SHOW_LAB_BOX = "true";
   const { priceBox } = require("../lib/orders");
   const q = priceBox(["KPV-10", "KPV-10", "SELANK-10", "KLOW-80"], { fulfillment: "pickup" });
   const w = q.items.find((i) => i.sku === "BACW-10");
