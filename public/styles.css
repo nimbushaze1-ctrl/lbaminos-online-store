@@ -235,7 +235,7 @@ legend{font-weight:600;font-size:.86rem;margin-bottom:.5rem}
 .line{display:grid;grid-template-columns:60px 1fr auto;gap:1rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--pc);border-radius:var(--r);padding:.8rem 1rem}
 .line img{height:90px;width:auto;object-fit:contain}
 .line .qty{margin-top:.4rem}.line .qty button{width:32px;height:32px}.line .qty span{min-width:24px;text-align:center}
-.line .link{margin-left:.6rem}
+.line .qty .link{width:auto;margin-left:.2rem;padding:0 .9rem 0 .5rem;font-size:.9rem;white-space:nowrap}
 .line > .mono{text-align:right}
 .totals{display:grid;grid-template-columns:1fr auto;gap:.4rem;margin:1rem 0 0;padding-top:1rem;border-top:1px solid var(--line)}
 .totals dd{margin:0;font-family:var(--f-mono);text-align:right}
