@@ -65,7 +65,7 @@ app.get("/product/:slug", (req, res) => {
   return html(res, views.product(p));
 });
 app.get("/cart", (req, res) => html(res, views.cart()));
-app.get("/lab-box", (req, res) => html(res, views.labBox()));
+app.get("/lab-box", (req, res) => (config.labBoxEnabled ? html(res, views.labBox()) : res.redirect(302, "/shop")));
 app.get("/order/:id", (req, res) => {
   const o = orders.getOrder(req.params.id);
   res.set("Cache-Control", "no-store");
@@ -174,7 +174,7 @@ app.post("/api/contact", jsonBody, (req, res) => {
 // ---------- SEO ----------
 app.get("/robots.txt", (req, res) => res.type("text").send(`User-agent: *\nDisallow: /admin\nDisallow: /order/\nDisallow: /api/\nSitemap: ${config.siteUrl}/sitemap.xml\n`));
 app.get("/sitemap.xml", (req, res) => {
-  const urls = ["/", "/shop", "/lab-box", "/coa", "/pickup", "/research", "/help", "/contact", ...views.blogPaths, ...Object.keys(views.PAGES), ...catalog.PRODUCTS.map((p) => `/product/${p.slug}`)];
+  const urls = ["/", "/shop", ...(config.labBoxEnabled ? ["/lab-box"] : []), "/coa", "/pickup", "/research", "/help", "/contact", ...views.blogPaths, ...Object.keys(views.PAGES), ...catalog.PRODUCTS.map((p) => `/product/${p.slug}`)];
   res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${config.siteUrl}${u}</loc></url>`).join("")}</urlset>`);
 });
 app.get("/healthz", (req, res) => res.json({ ok: true }));
